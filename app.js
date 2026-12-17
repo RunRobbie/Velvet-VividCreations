@@ -99,6 +99,7 @@ function render(){
  let [id,arg]=location.hash.replace(/^#\/?/,'').split('?')[0].split('/')
  if(id==='portfolio')id='gallery'
  const [title,body]=page(id,arg)
+ window.vvMotion?.before(id)
  document.body.classList.toggle('home',!body)
  document.title=title+' | '+salon.name
  $('meta[name=description]').content=title+' · Hair color and styling by Kaylee in '+salon.location+'.'
@@ -108,6 +109,7 @@ function render(){
  if($('form'))$('form').onsubmit=result
  if($('.compare input'))$('.compare input').oninput=e=>$('.compare').style.setProperty('--split',e.target.value+'%')
  closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
+ window.vvMotion?.after()
 }
 window.onhashchange=render
 render()
