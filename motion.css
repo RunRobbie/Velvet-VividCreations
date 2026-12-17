@@ -2,9 +2,15 @@
 .room{overflow:clip}
 .lights,.passage,.journey .room{position:absolute;inset:0;height:100%;pointer-events:none}
 .lights{left:50%;transform:translateX(-50%);contain:strict}
-.lock,.rail,.floor{position:absolute;pointer-events:none}
-.lock{width:39.533%;height:38.793%;top:16.983%;left:10.676%}
-.lock.vivid{left:49.708%}
+.strands,.rail,.floor{position:absolute;pointer-events:none}
+/* Centered square render, cropped to 780 × 370 at (90,160) from 960. */
+.strands{left:10.697%;top:16.6667%;width:78.607%;height:38.5417%;object-fit:fill;opacity:0;
+ mask-image:radial-gradient(ellipse 23.6% 51% at 25% 53%,black 0 77%,transparent 100%),radial-gradient(ellipse 23.6% 51% at 74.4% 53%,black 0 77%,transparent 100%);
+ transition:opacity .35s}
+.strands.ready{opacity:.94}
+.lights:after{content:"";position:absolute;inset:29% 0 41%;background:radial-gradient(ellipse 18% 50% at 30.5% 51%,#0e0506de 0%,#110705a8 54%,transparent 100%),radial-gradient(ellipse 18% 50% at 69.2% 51%,#160311de 0%,#170516ae 54%,transparent 100%)}
+.entry{position:absolute;top:0;object-fit:fill;pointer-events:none}
+.passage{background-position:center;background-repeat:no-repeat}
 .rail,.floor{--shine:#ffac58}
 .rail.vivid,.floor.vivid{--shine:#ff338c}
 .rail{top:17.5%;height:64.5%;left:11.52%;width:37.8%;border-radius:50% 50% 0 0 / 30.4% 30.4% 0 0;
@@ -75,15 +81,6 @@ body[data-page=vivid]{background:radial-gradient(ellipse at 59% 31%,#6710399e,tr
  .arch span{font-size:min(3.5cqh,12px)}
  .arch{padding-bottom:1.5cqh}
 }
-.wall,.front,.beam,.opening,.silk,.rim{position:absolute;top:0;height:100%;pointer-events:none}
-.beam,.rim{width:100%;left:0}
-.wall,.front,.silk{will-change:transform;backface-visibility:hidden}
-.beam{background:radial-gradient(ellipse 16% 6% at var(--center) 87%,rgba(var(--tint),.62),transparent),
- radial-gradient(ellipse 25% 40% at var(--center) 34%,rgba(var(--tint),.21),transparent 73%,#0d02065c)}
-.opening{left:var(--center);transform:translateX(-50%);width:37%;height:63.6%;top:17.85%;border-radius:50% 50% 0 0 / 30.2% 30.2% 0 0;overflow:hidden;background:#110709;box-shadow:0 0 16px rgba(var(--tint),.7)}
-.silk{left:50%;top:27.5%;max-width:none;mask-image:linear-gradient(#000 0 86%,transparent)}
-.rim{border-radius:inherit;box-shadow:inset 0 0 5px 1px rgba(var(--tint),.86),inset 0 0 12px 5px #150307d9,inset 0 0 28px 9px rgba(var(--tint),.45),inset 0 0 56px 24px #0c020791}
-.back,.back svg,.front svg{display:block;width:100%;height:100%;background-size:100% 100%}
 @media(max-width:1000px){
  .travel header>a{animation:arrive .36s ease .94s backwards}
  .travel header{background:transparent}
