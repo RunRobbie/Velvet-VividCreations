@@ -63,7 +63,7 @@ const looks=[
  [16,'Midnight Violet','vivid','Indigo and violet curls with dark roots'],
  [4,'Sunset Melt','vivid','Berry waves blending into bright orange tips'],
  [3,'Vanilla Blonde','velvet','Pale blonde curls with a soft shadow root'],
- [14,'Scarlet Waves','vivid','Scarlet waves with pink reflections',13],
+ [14,'Scarlet Waves','vivid','Scarlet waves with pink reflections'],
  [8,'Dimensional Blonde','velvet','Face-framing layers with fine blonde highlights'],
  [5,'Copper & Platinum','vivid','Copper hair with a contrasting platinum face frame'],
  [7,'Espresso Waves','velvet','Deep brunette curls with subtle warm highlights'],
@@ -73,7 +73,8 @@ const looks=[
  [1,'Champagne Highlights','velvet','Fine champagne highlights on a shoulder-length cut'],
  [10,'Platinum Dimension','velvet','Dark roots blended into straight platinum blonde lengths']
 ]
-const photo=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio3" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
+const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio3" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
+function photo(n,...args){const img=photoImage(n,...args);return [1,8,12].includes(n)?'<span class="adjusted p'+n+'">'+img+'</span>':img}
 const filters=['all','velvet','vivid','style']
 const styles=[1,3,8,10,11,14,16]
 const matches=(look,f)=>f==='all'||look[2]===f||(f==='style'&&styles.includes(look[0]))

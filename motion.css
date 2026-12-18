@@ -262,3 +262,16 @@ body:has(dialog[open]){overflow:hidden}
 .viewer .prev{left:12px}.viewer .next{right:12px}
 .viewer .caption{font:italic 22px Georgia}
 @media(max-width:600px){.viewer .btn,.photo-filters .btn{font-size:12px;padding:10px 12px;min-width:0;letter-spacing:.04em}}
+
+.adjusted{display:block;position:relative;overflow:hidden;aspect-ratio:3/4;width:100%;isolation:isolate}
+.look-card .adjusted{border:1px solid #b18b59;border-radius:90px 90px 4px 4px;margin-bottom:12px}
+.look-card:is(:hover,:focus-visible) .adjusted{border-color:#ffe0ac;box-shadow:0 0 20px #de994b40}
+@media(max-width:760px){.look-card .adjusted{border-radius:48px 48px 3px 3px}}
+.look-view .adjusted{max-width:48.75vh;border:1px solid #c8a066}
+.viewer .frame{container-type:size;display:grid;place-items:center;grid-template:100% / 100%}
+.viewer .adjusted{width:min(100%,75cqh)}
+.viewer button{z-index:2}
+.adjusted img.salon-photo{display:block;width:100%;height:100%;object-fit:fill;max-height:none;border:0;border-radius:0;margin:0;box-shadow:none}
+.p8 img{transform:rotate(-4deg) scale(1.095)}
+.p1 img{transform:translate(-2%,5%) scale(1.53)}
+.p12:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 25% 10% at 53% 14%,rgba(81,3,11,.34),transparent);mix-blend-mode:multiply;pointer-events:none}
