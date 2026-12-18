@@ -82,7 +82,11 @@ const looks=[
 [25,"Coral Braid","vivid","Pink to coral color with a central braid"],
 [26,"Orchid Waves","vivid","Magenta curls topped with a small bun"],
 [27,"Luminous Blonde","velvet","Long straight blonde hair with softly shaded roots"],
-[28,"Lavender Ribbons","vivid","Pale blonde with violet ribbons through the ends"]
+[28,"Lavender Ribbons","vivid","Pale blonde with violet ribbons through the ends"],
+[29,'Honey Ribbons','velvet','Fine honey blonde highlights through a deeper base'],
+[30,'Pearl Blonde','velvet','Straight pale blonde hair with a soft shadow root'],
+[31,'Flaxen Lengths','velvet','Long light blonde hair swept back from the face'],
+[32,'Sandy Blonde','velvet','Long straight sandy blonde hair in profile']
 ]
 const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio3" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 function photo(n,...args){const img=photoImage(n,...args);return [1,8,12].includes(n)?'<span class="adjusted p'+n+'">'+img+'</span>':img}
