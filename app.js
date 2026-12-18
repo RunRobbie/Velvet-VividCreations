@@ -352,10 +352,10 @@ function care(g){
 
 // Answers live only in memory. The budget question never assigns a made-up price.
 const questions=[
- ['What catches your eye?', ['Brunette dimension','Lighter blonde','Fantasy color','Correct my color'], [2,17,26,7]],
- ['Where are you starting?', ['Dark brown or black','Light brown or blonde','Red or vivid','Gray or mixed'],[7,3,14,null]],
+ ['What’s your color goal?', ['Add dimension to brunette hair','Go lighter or blonde','Try a vivid color','Correct my color']],
+ ['Where are you starting?', ['Dark brown or black','Light brown or blonde','Red or vivid','Gray or mixed']],
  ['What’s your color history?', ['No previous color','Salon color','Box dye, lightener or unsure']],
- ['How much change feels right?', ['Subtle accents','A full transformation'],[28,4]],
+ ['How much change feels right?', ['Subtle accents','A full transformation']],
  ['How much upkeep suits you?', ['Easy grow-out','Regular refreshes']],
  ['What’s your budget per visit?', ['Under $150','$150–$300','Over $300','Discuss it with Kaylee']]
 ]
@@ -368,29 +368,24 @@ function recommendation([goal,base,history,change,maintenance,budget]){
  i===4?'An all-over vivid shade suits a dramatic change and regular upkeep.':
  (change?'Bring a photo of your ideal finish. ':'Ask about a few soft ribbons around your face. ')+(maintenance?'Discuss a regular tone refresh.':'Keep a softer root as the color grows out.')
  const budgetNote=budget===3?'Ask for a quote for both the first visit and future upkeep.':'Your budget is '+questions[5][1][budget].toLowerCase()+' per visit. Ask what fits before booking and whether to plan in stages.'
- const samples=major?examples[[0,1,4,8][goal]]:examples[i]
- return {i,explanation,budgetNote,samples}
+ return {i,explanation,budgetNote}
 }
 function quiz(){
  const k=answers.length
  if(k<questions.length){
-  const [prompt,options,images]=questions[k]
-  const cards=options.map((label,j)=>{
-   const n=k===3&&answers[0]!==2?([[2,7],[21,10],[28,4],[8,22]][answers[0]])[j]:images?.[j]
-   const image=n?photo(n,''):images?'<span class="silver" aria-hidden="true"></span>':''
-   return `<button data-answer="${j}">${image}<span>${label}</span></button>`
-  }).join('')
+  const [prompt,options]=questions[k]
+  const cards=options.map((label,j)=>`<button data-answer="${j}">${esc(label)}</button>`).join('')
   return titleBlock('Find my color · '+(k+1)+' of '+questions.length,prompt)+
   `<progress max="${questions.length}" value="${k+1}" aria-label="Quiz progress"></progress>
-  <div class="question${images?' visual':''}">${cards}</div>`+
+  <div class="question">${cards}</div>`+
   (k===5?'<p class="note">Your answer helps plan the conversation. Kaylee will confirm the price.</p>':'')+
-  (k?'<button class="btn" data-back>Back</button>':'<p class="note">Choose an inspiration photo or tell us if you need a correction. Your answers stay on this page.</p>')
+  (k?'<button class="btn" data-back>Back</button>':'<p class="note">Choose the closest match. Your answers stay on this page.</p>')
  }
- const {i,explanation,budgetNote,samples}=recommendation(answers)
+ const {i,explanation,budgetNote}=recommendation(answers)
  const group=list3[i][0]
  return titleBlock('Your starting point',list3[i][1])+`<p>${explanation} ${budgetNote}</p><p class="metadata">${rate(i)}</p>`+
  actions(i===7?external(schedule(7),'Book a consultation',true):gold('visit/'+i,'Review service'),i===7?link('contact','Contact Kaylee'):link('visit/7','Consultation'),link('care/'+group,'Care guide'))+
- featured(samples,'Inspiration for your visit')+`<p>${upkeep[i]}</p><button class="btn" data-back>Back</button><button class="btn" data-reset>Start over</button>`
+ `<p>${upkeep[i]}</p><button class="btn" data-back>Back</button><button class="btn" data-reset>Start over</button>`
 }
 main.addEventListener('click',e=>{
  const button=e.target.closest('[data-answer],[data-back],[data-reset]')
