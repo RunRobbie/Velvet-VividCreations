@@ -73,7 +73,7 @@ const looks=[
  [1,'Champagne Highlights','velvet','Fine champagne highlights on a shoulder-length cut'],
  [10,'Platinum Dimension','velvet','Dark roots blended into straight platinum blonde lengths']
 ]
-const photo=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
+const photo=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio1" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 const filters=['all','velvet','vivid','style']
 const styles=[1,3,8,10,11,14,16]
 const matches=(look,f)=>f==='all'||look[2]===f||(f==='style'&&styles.includes(look[0]))
