@@ -118,3 +118,13 @@ body[data-page=vivid]{background:radial-gradient(ellipse at 59% 31%,#6710399e,tr
 @container (max-aspect-ratio: 9/10){
  .hair-panel video,.hair-panel img{width:125%;left:-12.5%}
 }
+
+/* Approved homepage brand sizes; preserve archway alignment. */
+.room{--scale:1.3;--w:100%;--lift:calc((var(--scale,1) - 1)*17.2%);background-size:var(--w) calc(100% - var(--lift));background-position:center bottom}
+@media(max-width:1000px){.room{--scale:1.45}}
+@media(max-width:600px){.room{--w:120%}}
+@media(max-width:600px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:10/19){.room{--w:113%}}
+.room .lights{top:var(--lift);height:calc(100% - var(--lift))}
+.room .arch{top:calc(19% + var(--lift)*.81);height:calc(39% - var(--lift)*.39)}
+.room:before{pointer-events:none;content:'';position:absolute;inset:0 0 auto;height:calc(17.2% + var(--lift)*.828);background:url(room.webp) top center/var(--w) 581.39535%;mask-image:linear-gradient(black 97%,transparent)}
+.room:after{content:'';position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);top:0;width:calc(var(--w)*.34*var(--scale));height:calc(17.2% + var(--lift)*.83);background:url(room.webp) center top/294.11765% 581.39535%;mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent),linear-gradient(#000 94%,transparent);mask-composite:intersect}
