@@ -83,10 +83,7 @@ const looks=[
 [26,"Orchid Waves","vivid","Magenta curls topped with a small bun"],
 [27,"Luminous Blonde","velvet","Long straight blonde hair with softly shaded roots"],
 [28,"Lavender Ribbons","vivid","Pale blonde with violet ribbons through the ends"],
-[29,'Honey Ribbons','velvet','Fine honey blonde highlights through a deeper base'],
-[30,'Pearl Blonde','velvet','Straight pale blonde hair with a soft shadow root'],
-[31,'Flaxen Lengths','velvet','Long light blonde hair swept back from the face'],
-[32,'Sandy Blonde','velvet','Long straight sandy blonde hair in profile']
+[29,'Honey Ribbons','velvet','Fine honey blonde highlights through a deeper base']
 ]
 const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v='+(n===26?'orchid1':'studio3')+'" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 function photo(n,...args){const img=photoImage(n,...args);return [1,8,12].includes(n)?'<span class="adjusted p'+n+'">'+img+'</span>':img}
@@ -155,7 +152,7 @@ function page(id,arg){
  switch(id){
  case 'services':return ['Services',cards(Object.keys(names))+link('concierge','Find my color')]
  case 'gallery':return ['Portfolio',gallery(filters.includes(arg)?arg:'all')]
- case 'look':return detail(Object.hasOwn(looks,arg)&&arg!=="length"?arg:0)
+ case 'look':return Object.hasOwn(looks,arg)&&arg!=="length"?detail(arg):page('gallery',location.hash.split('/')[3])
  case 'concierge':return ['Color Consultation','']
 
  case 'new':case 'policies':return ['New Guests','<p>Bring a photo of your goal and a list of past color treatments, including box dye. Tell Kaylee how much time you like to spend styling at home.</p><p>Confirm pricing, timing and cancellation terms before booking.</p>'+consult+link('concierge','Find my color')]
