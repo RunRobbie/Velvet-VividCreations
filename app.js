@@ -88,7 +88,7 @@ const looks=[
 [31,'Flaxen Lengths','velvet','Long light blonde hair swept back from the face'],
 [32,'Sandy Blonde','velvet','Long straight sandy blonde hair in profile']
 ]
-const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio3" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
+const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v='+(n===26?'orchid1':'studio3')+'" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 function photo(n,...args){const img=photoImage(n,...args);return [1,8,12].includes(n)?'<span class="adjusted p'+n+'">'+img+'</span>':img}
 const filters=['all','velvet','vivid','style']
 const styles=[1,3,8,10,11,14,16,24,25,26]
