@@ -205,3 +205,25 @@ article h1{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.board,.pick{animation:arrive .35s ease-out}.item,.pick button{transition:background .25s,color .25s}}
 @media(max-width:750px){.board{display:block;margin:18px auto}.portrait{height:120px;border-radius:50% 50% 3px 3px / 58% 58% 3px 3px;margin:0 6px 22px}.item{padding:12px 0}.item strong{font-size:24px}.item b{font-size:12px}.choices .btn{font-size:11px;padding:5px 9px;margin:2px;min-height:40px}.offer small{text-align:center}.item span{font-size:13px}#priceEdit fieldset{grid-template-columns:1fr 1fr}#priceEdit label:first-of-type{grid-column:1/-1}}
 .item b:after{font-size:20px}
+
+/* Keep burgundy highlights fully inside the gold navigation frame. */
+#dock > div {
+  padding: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+#dock .nav {
+  min-width: 0;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+#dock .nav:focus-visible {
+  outline-offset: -3px;
+}
+.btn, .btn:is(:hover,:focus-visible,:active,.active), .arch b, button, .nav, .nav:is(:hover,:focus-visible,:active,[aria-current=page]) {
+  background-clip: padding-box;
+}
+@media (max-width: 1000px) {
+  #dock .nav { white-space: normal; }
+}
