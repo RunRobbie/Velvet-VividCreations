@@ -63,20 +63,7 @@ function gallery(filter){
 }
 function detail(i){
  const [title,id,desc,tone]=studies[i]
- return [title,'<p>Illustrative before &amp; after · Drag or use arrow keys</p><div class="compare '+id+'"><div class="after '+id+'" style="filter:'+tone+'"></div><span>Before</span><span>After</span><input aria-label="Before image percentage" type="range" value="50"></div><p>'+desc+'</p>'+link(id,'Explore '+names[id])+link('gallery','All studies')]
-}
-const questions=[['What’s your goal?','Natural dimension','Fantasy color','Color correction'],['Your color history?','Untreated','Salon color','Box dye or unsure'],['Preferred upkeep?','Easy grow-out','Regular refreshes']]
-function quiz(){
- return '<form autocomplete="off">'+questions.map(([title,...options],i)=>'<fieldset><legend>'+title+'</legend>'+options.map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'" required>'+o+'</label>').join('')+'</fieldset>').join('')+'<button class="btn">Find my collection</button></form>'
-}
-function result(e){
- e.preventDefault()
- const [goal,history,care]=[...new FormData(e.target).values()]
- const id=goal==='2'||history==='2'?'consultation':goal==='1'?'vivid':'velvet'
- const advice=id==='consultation'?services.consultation:care==='1'?'Discuss a refresh schedule to keep the tone you love.':id==='vivid'?'Try a hidden panel of color for a softer grow-out.':'Ask for a blended root to soften the grow-out.'
- main.innerHTML='<article><small>Your starting point</small><h1>'+names[id]+'</h1><p>'+advice+' Your final plan depends on a consultation.</p>'+link(id,'Explore '+names[id])+'<button class="btn" id="again">Start over</button></article>'
- $('#again').onclick=render
- main.focus();scrollTo(0,0)
+ return [title,'<p>Illustrative shade comparison · Drag or use arrow keys</p><div class="compare '+id+'"><div class="after '+id+'" style="filter:'+tone+'"></div><span>Original study</span><span>Simulated shade</span><input aria-label="Original shade percentage" type="range" value="50"></div><p>'+desc+'</p>'+link(id,'Explore '+names[id])+link('gallery','All studies')]
 }
 function page(id,arg){
  if(Object.hasOwn(names,id))return [names[id]+(['velvet','vivid'].includes(id)?' Collection':''),art(id)+'<p>'+services[id]+'</p>'+link('book/'+id,'Book '+names[id])+(id==='consultation'?link('new','New guest guide'):consult)]
@@ -84,7 +71,7 @@ function page(id,arg){
  case 'services':return ['Services',cards(Object.keys(names))+link('concierge','Find my color')]
  case 'gallery':return ['Transformation Gallery',gallery(['velvet','vivid'].includes(arg)?arg:'all')]
  case 'look':return detail(/^[0-3]$/.test(arg)?arg:0)
- case 'concierge':return ['Beauty Concierge',quiz()]
+ case 'concierge':return ['Color Consultation','']
  case 'care':return ['Maintenance Guides','<p>Sample routines · Confirm your care plan with Kaylee.</p>'+Object.entries(salon.guides).map(([k,v])=>'<details><summary>'+esc(k)+'</summary><p>'+esc(v)+'</p></details>').join('')+consult]
  case 'new':case 'policies':return ['New Guests','<p>Bring a photo of your goal and a list of past color treatments, including box dye. Tell Kaylee how much time you like to spend styling at home.</p><p>Confirm pricing, timing and cancellation terms before booking.</p>'+consult+link('concierge','Find my color')]
  case 'gifts':return ['Gift Cards','<div class="gift"><img src="brand.webp" alt="Velvet and Vivid Creations"></div><p>Give them a color day of their own.</p>'+checkout(true)]
@@ -95,21 +82,99 @@ function page(id,arg){
  default:return ['Home','']
  }
 }
+function compose(id,arg,title,body){
+ const row=(k,s)=>link(k,s,'line')
+ const rows=(...items)=>'<div class="rows">'+items.join('')+'</div>'
+ const lead=(label,head,copy)=>'<small>'+label+'</small><h1>'+head+'</h1>'+copy
+ const spread=(art,content)=>'<div class="spread"><div class="window">'+art+'</div><div>'+content+'</div></div>'
+ const gold=(k,s)=>link(k,s,'btn primary')
+ const brand='Velvet &amp; Vivid Creations'
+ if(Object.hasOwn(names,id)){
+ const name=names[id],film=id==='velvet'||id==='vivid'
+ const options={
+ velvet:['Honey blonde','Chestnut brunette','Soft root blends'],
+ vivid:['Raspberry ribbons','Orchid violet','Hidden panels'],
+ style:['Cut & shape','Event styling','Finishing touches'],
+ consultation:['Color history','Inspiration photos','Upkeep & timing']
+ }[id]
+ return spread(film?'<video playsinline muted loop preload="none" poster="'+name+'Still.webp'+'" src="'+name+'-10s.mp4'+'"></video><button aria-label="Play animation">▶</button>':'',lead(film?'The color collections':brand,'<em>'+name+'</em>'+(film?' Collection':''),'<p>'+services[id]+'</p><small>'+options.join(' &nbsp;·&nbsp; ')+'</small><br>'+gold('book/'+id,id==='consultation'?'Book a consultation':'Book '+name)+(film?link('gallery/'+id,'View shades'):link('new','First visit'))+rows(film?row(id==='velvet'?'vivid':'velvet','Explore '+(id==='velvet'?'Vivid':'Velvet')):row('services','All services'),row('concierge','Find my color'))))
+ }
+ if(id==='book')return lead('Appointments',arg&&Object.hasOwn(names,arg)?'Book <em>'+names[arg]+'</em>':'Choose a <em>service</em>',arg&&Object.hasOwn(names,arg)?'<p>'+services[arg]+'</p>'+checkout(false,arg)+link('book','Change service'):rows(...Object.keys(names).map(k=>row('book/'+k,names[k])))+link('new','First visit')+link('concierge','Help me choose'))
+ if(id==='new'||id==='policies')return spread('',lead('New guests','Your <em>first visit</em>', '<p>Bring a photo of a look you love and one you’d like to avoid.</p>'+['Before you book','Your color history','Timing & upkeep','What should I bring?','Deposits & cancellations','What happens at my visit?'].map((s,i)=>'<details '+(!i?'open':'')+'><summary>'+s+'</summary><p>'+['Confirm pricing, timing and cancellation terms with Kaylee. For a major color change, start with a consultation.','Include past lightening, box dye and chemical treatments, even if the color has faded.','Tell Kaylee how you style your hair and how often you’d like to come back for a refresh.','Bring a goal photo, your usual styling routine and a budget range. For an updo, bring any hair accessories.','Check the current terms in Square before confirming. Ask Kaylee about deposits, late arrivals and changes if anything is unclear.','Start by agreeing on the look, timing and price. Ask which steps may need another appointment and how to care for the result.'][i]+'</p></details>').join('')+gold('consultation','Plan a consultation')))
+ if(id==='contact')return spread('',lead('Space Coast · Florida','Contact <em>Kaylee</em>',body+rows(row('new','Your first visit'),row('services','Browse services'))))
+ if(id==='about')return spread('',lead('Independent stylist · Florida','Meet <em>Kaylee</em>',body))
+ if(id==='studio')return lead('Color studio','Try a <em>shade</em>','<p>Preview a shade on sample hair. Personal photo try-on is still in development.</p><div class="art velvet" id="swatch"></div><br>'+studies.map(([n],i)=>'<button class="btn" onclick="shade('+i+')">'+n+'</button>').join('')+'<p>'+link('concierge','Find my color')+'</p>')
+ return lead(brand,title,body)
+}
+function shade(i){
+ const sample=document.querySelector('#swatch')
+ sample.className='art '+studies[i][1];sample.style.filter=studies[i][3]
+ document.querySelectorAll('article button').forEach((b,j)=>b.classList.toggle('active',i===j))
+}
+function filmControl(){
+ const video=$('.window video')
+ if(!video)return
+ const button=$('.window button')
+ function refresh(){button.textContent=video.paused?'▶':'Ⅱ';button.setAttribute('aria-label',video.paused?'Play animation':'Pause animation')}
+ video.onplay=video.onpause=refresh
+ button.onclick=()=>video.paused?video.play():video.pause()
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)video.play().catch(refresh)
+}
+
+const groups=['velvet','vivid','style','consultation']
+const switcher=(id,g)=>'<div class="choices">'+groups.map(k=>link(id+'/'+k,names[k],'btn '+(g===k?'active':''))).join('')+'</div>'
+const top3=(s,t)=>'<small>'+s+'</small><h1>'+t+'</h1>'
+const faq3=items=>items.map(([a,b],i)=>'<details '+(i?'':'open')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')
+const care3=[
+['Use a color-safe wash and aim heat protection through the ends.','Check your highlights in daylight. If warmth is creeping back, ask about a gloss before adding toner at home.'],
+['Wash in cooler water, use a dark towel and keep heat styling gentle.','Take a daylight photo as your shade fades. Ask Kaylee which tones need a refresh first.'],
+['Keep a photo of your finish and ask which brush and styling product recreate the shape.','For an event, confirm how to prep your hair before the appointment. For a cut, return when the shape feels heavy.'],
+['Bring a list of past lightening, box dyes and chemical treatments.','Ask which products to use between visits and when to reassess the next color step.']]
+const quiz3=[['What would you love?','Brunette dimension','Lighter blonde','Fantasy color','Correct my color'],['What’s on your hair now?','No previous color','Salon color','Box dye or unsure'],['How much upkeep suits you?','Easy grow-out','Regular refreshes'],['Budget per visit?','Up to $150','Up to $250','Flexible']]
+let answers=[]
+function flow(id,arg){
+ let g=groups.includes(arg)?arg:'velvet',n=groups.indexOf(g)
+ if(id==='services'||id==='book'){
+ return top3('Velvet &amp; Vivid Creations',id==='book'?'Choose a <em>service</em>':'The service <em>menu</em>')+switcher(id,g)+'<div class="board '+g+'"><div class="portrait '+g+'"></div><div class="offer"><small>Explore your options</small>'+list3.map((a,i)=>a[0]===g?link('visit/'+i,'<strong>'+esc(a[1])+'</strong><b aria-hidden="true"></b><span>'+esc(a[2])+'</span>','item'):'').join('')+'</div></div>'+link('concierge','Find my color','btn primary')+link('new','First visit?')+link('care/'+g,'Care guide')
+ }
+ if(id==='visit'){
+ let i=list3.findIndex((_,j)=>String(j)===arg);if(i<0)i=7
+ const a=list3[i],url=square(a[5])||square(salon.booking)
+ return top3('Your selection',esc(a[1]))+'<p>'+esc(a[2])+'</p>'+(a[5]?'<p>See Square for current pricing and timing.</p>':'<p>Ask Kaylee about availability, pricing and timing for this look.</p>')+'<a class="btn primary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(a[5]?'Continue to Square':'Browse Square')+' ↗</a>'+(!a[5]?link('visit/7','Consultation'):'')+'<p>Appointments are confirmed through Square.</p>'+link('services/'+a[0],'Change service')+link('care/'+a[0],'Care guide')
+ }
+ if(id==='care')return top3('Between visits','Your <em>care guide</em>')+switcher(id,g)+'<div class="board '+g+'"><div class="portrait '+g+'"></div><div class="offer">'+faq3([['At home',care3[n][0]],['Planning ahead',care3[n][1]]])+link('book/'+g,'Plan a visit','btn primary')+'</div></div>'
+ if(id==='concierge'){
+ const k=answers.length
+ if(k<4)return top3('Color consultation · '+(k+1)+' of 4',quiz3[k][0])+'<progress max="4" value="'+(k+1)+'"></progress><div class="pick">'+quiz3[k].slice(1).map((v,i)=>'<button onclick="answers.push('+i+');render()">'+v+' <span>→</span></button>').join('')+'</div>'+(k?'<button class="btn" onclick="answers.pop();render()">Back</button>':'')
+ const [idx,reason]=recommend(answers),a=list3[idx]
+ return top3('Your starting point',esc(a[1]))+'<p>'+reason+'</p><p>Final pricing, timing and suitability depend on your hair and a consultation with Kaylee.</p>'+link('visit/'+idx,'Review service','btn primary')+link('visit/7','Book a consultation')+link('care/'+a[0],'Care guide')+'<br><button class="btn" onclick="answers=[];render()">Start over</button>'
+ }
+}
+let lastPage=''
+function recommend([goal,h,u,b]){
+ if(goal===3||h===2)return [7,'Review your previous color with Kaylee before planning a change. Bring your color history and your budget.']
+ const idx=goal===2?(u&&b!==0?4:3):goal
+ const detail=goal===2?(idx===3?'A hidden panel can be a manageable way to introduce fantasy color. ':'Explore a full fantasy color plan. '):(u?'Discuss a refresh schedule. ':'Ask about keeping your natural root for an easier grow-out. ')
+ return [idx,detail+(h===1?'Bring details of your salon color. ':'')+['Your budget is up to $150. Ask about a smaller starting service and confirm the quote.','Your budget is up to $250. Confirm which options fit your hair and budget.','Discuss your priorities and request a personalized quote.'][b]]
+}
 function render(){
  let [id,arg]=location.hash.replace(/^#\/?/,'').split('?')[0].split('/')
  if(id==='portfolio')id='gallery'
- const [title,body]=page(id,arg)
+ if(id==='edit')id='services'
+ if(id==='concierge'&&lastPage!==id)answers=[]
+ lastPage=id
+ const custom=flow(id,arg)
+ const [title,body]=custom?[({services:'Services',book:'Book Your Appointment',visit:'Service Details',care:'Maintenance Guides',concierge:'Color Consultation'}[id]||id),custom]:page(id,arg)
  window.vvMotion?.before(id)
  document.body.classList.toggle('home',!body)
  document.title=title+' | '+salon.name
  $('meta[name=description]').content=title+' · Hair color and styling by Kaylee in '+salon.location+'.'
- main.innerHTML=body?'<article><small>'+esc(salon.name)+'</small><h1>'+title+'</h1>'+body+'</article>':
+ main.innerHTML=body?'<article>'+(custom||compose(id,arg,title,body))+'</article>':
  '<div class="room"><h1 class="sr">'+esc(salon.name)+'</h1>'+['velvet','vivid'].map(k=>link(k,'<span>The</span><em>'+names[k]+'</em><span>Collection</span><b>Explore  ›</b>','arch '+k)).join('')+'</div>'
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#/'+id?'page':'false'))
- if($('form'))$('form').onsubmit=result
  if($('.compare input'))$('.compare input').oninput=e=>$('.compare').style.setProperty('--split',e.target.value+'%')
  closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
- window.vvMotion?.after()
+ window.vvMotion?.after();filmControl();if(id==='studio')shade(0)
 }
 window.onhashchange=render
 render()
