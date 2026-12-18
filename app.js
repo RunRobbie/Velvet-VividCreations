@@ -71,12 +71,23 @@ const looks=[
  [11,'Champagne Silk','velvet','Long golden blonde hair in a loose twist'],
  [12,'Ruby Red','vivid','Rich ruby red on long straight hair'],
  [1,'Champagne Highlights','velvet','Fine champagne highlights on a shoulder-length cut'],
- [10,'Platinum Dimension','velvet','Dark roots blended into straight platinum blonde lengths']
+ [10,'Platinum Dimension','velvet','Dark roots blended into straight platinum blonde lengths'],
+[18,"Peach & Bordeaux","vivid","Straight peach and burgundy split color with a pale accent strand"],
+[19,"Violet & Honey","vivid","Half violet and half honey blonde waves"],
+[20,"Golden Half-Up","style","Loose blonde waves gathered into a soft half-up bun"],
+[21,"Honey Melt","velvet","Dark roots melting into honey blonde waves"],
+[22,"Pearl Balayage","velvet","Cool blonde curls with deep shadow roots"],
+[23,"Braided Crown","style","Black and white portrait of a braided half-up style with curls"],
+[24,"Ash Blonde Twist","velvet","Fine ash blonde highlights gathered into a loose twist"],
+[25,"Coral Braid","vivid","Pink to coral color with a central braid"],
+[26,"Orchid Waves","vivid","Magenta curls topped with a small bun"],
+[27,"Luminous Blonde","velvet","Long straight blonde hair with softly shaded roots"],
+[28,"Lavender Ribbons","vivid","Pale blonde with violet ribbons through the ends"]
 ]
 const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio3" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 function photo(n,...args){const img=photoImage(n,...args);return [1,8,12].includes(n)?'<span class="adjusted p'+n+'">'+img+'</span>':img}
 const filters=['all','velvet','vivid','style']
-const styles=[1,3,8,10,11,14,16]
+const styles=[1,3,8,10,11,14,16,24,25,26]
 const matches=(look,f)=>f==='all'||look[2]===f||(f==='style'&&styles.includes(look[0]))
 const slides=f=>looks.filter(l=>matches(l,f)).flatMap(([n,title,id,desc,extra])=>
  [n,extra].filter(Boolean).map(num=>({num,title,id,desc:desc+(num===extra?' — alternate view':'')})))
@@ -224,7 +235,7 @@ let answers=[]
 function flow(id,arg){
  let g=groups.includes(arg)?arg:'velvet'
  if(id==='services'||id==='book'){
- return top3('Velvet &amp; Vivid Creations',id==='book'?'Choose a <em>service</em>':'The service <em>menu</em>')+switcher(id,g)+'<div class="board '+g+'"><div class="portrait '+g+'">'+photo((id==='care'?{velvet:10,vivid:6,style:1,consultation:9}:{velvet:17,vivid:4,style:8,consultation:2})[g])+'</div><div class="offer"><small>Explore your options</small>'+list3.map((a,i)=>a[0]===g?link('visit/'+i,'<strong>'+esc(a[1])+'</strong><b aria-hidden="true"></b><span>'+esc(a[2])+'</span>','item'):'').join('')+'</div></div>'+link('concierge','Find my color','btn primary')+link('new','First visit?')+link('care/'+g,'Care guide')
+ return top3('Velvet &amp; Vivid Creations',id==='book'?'Choose a <em>service</em>':'The service <em>menu</em>')+switcher(id,g)+'<div class="board '+g+'"><div class="portrait '+g+'">'+photo((id==='care'?{velvet:10,vivid:6,style:1,consultation:9}:{velvet:17,vivid:4,style:20,consultation:2})[g])+'</div><div class="offer"><small>Explore your options</small>'+list3.map((a,i)=>a[0]===g?link('visit/'+i,'<strong>'+esc(a[1])+'</strong><b aria-hidden="true"></b><span>'+esc(a[2])+'</span>','item'):'').join('')+'</div></div>'+link('concierge','Find my color','btn primary')+link('new','First visit?')+link('care/'+g,'Care guide')
  }
  if(id==='visit'){
  let i=list3.findIndex((_,j)=>String(j)===arg);if(i<0)i=7
@@ -233,7 +244,7 @@ function flow(id,arg){
  }
  if(id==='care'){
   const heading=g==='style'?'Style':names[g]+' <em>care guide</em>'
-  return top3('Maintenance guides',heading)+switcher(id,g)+'<div class="board care-board '+g+'"><div class="portrait '+g+'">'+photo((id==='care'?{velvet:10,vivid:6,style:1,consultation:9}:{velvet:17,vivid:4,style:8,consultation:2})[g])+'</div><div class="offer care-copy">'+careRows(careSections[g])+(g==='style'?'<section class="texture-care"><h2>Texture &amp; Treat</h2>'+careRows(textureCare)+'</section>':'')+link('book/'+g,'Plan a visit','btn primary')+'</div></div>'
+  return top3('Maintenance guides',heading)+switcher(id,g)+'<div class="board care-board '+g+'"><div class="portrait '+g+'">'+photo((id==='care'?{velvet:10,vivid:6,style:1,consultation:9}:{velvet:17,vivid:4,style:20,consultation:2})[g])+'</div><div class="offer care-copy">'+careRows(careSections[g])+(g==='style'?'<section class="texture-care"><h2>Texture &amp; Treat</h2>'+careRows(textureCare)+'</section>':'')+link('book/'+g,'Plan a visit','btn primary')+'</div></div>'
  }
  if(id==='concierge'){
  const k=answers.length
