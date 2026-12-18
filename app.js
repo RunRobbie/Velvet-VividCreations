@@ -60,7 +60,7 @@ const looks=[
  [2,'Mocha Dimension','velvet','Soft brunette waves with fine, cool highlights'],
  [17,'Golden Balayage','velvet','Golden ribbons through a deep brunette base'],
  [6,'Raspberry Ombré','vivid','Straight brunette hair melting into raspberry ends'],
- [16,'Midnight Violet','vivid','Indigo and violet curls with dark roots',15],
+ [16,'Midnight Violet','vivid','Indigo and violet curls with dark roots'],
  [4,'Sunset Melt','vivid','Berry waves blending into bright orange tips'],
  [3,'Vanilla Blonde','velvet','Pale blonde curls with a soft shadow root'],
  [14,'Scarlet Waves','vivid','Scarlet waves with pink reflections',13],
@@ -73,7 +73,7 @@ const looks=[
  [1,'Champagne Highlights','velvet','Fine champagne highlights on a shoulder-length cut'],
  [10,'Platinum Dimension','velvet','Dark roots blended into straight platinum blonde lengths']
 ]
-const photo=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio1" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
+const photo=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v=studio2" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 const filters=['all','velvet','vivid','style']
 const styles=[1,3,8,10,11,14,16]
 const matches=(look,f)=>f==='all'||look[2]===f||(f==='style'&&styles.includes(look[0]))
