@@ -227,3 +227,14 @@ article h1{overflow-wrap:anywhere}
 @media (max-width: 1000px) {
   #dock .nav { white-space: normal; }
 }
+
+/* Care guidance and the longer mobile style navigation label. */
+.care-board { align-items: start; }
+.care-copy .care-entry { border-top: 1px solid #deb88752; padding: 15px 0; }
+.care-copy .care-entry h3 { font: 400 clamp(24px, 2.4vw, 31px)/1.15 CG, serif; margin: 0 0 8px; color: var(--accent); overflow-wrap: anywhere; }
+.care-copy .care-entry p { margin: 0; max-width: 65ch; line-height: 1.65; }
+.texture-care { margin-top: 22px; }
+.texture-care h2 { font-size: clamp(33px, 4vw, 43px); color: #fff0dd; margin: 0 0 12px; }
+@media (max-width: 1000px) {
+ #dock .compact .nav[href="#/style"] span { font-size: clamp(9px, 2.45vw, 13px); line-height: 1.1; max-width: none; }
+}
