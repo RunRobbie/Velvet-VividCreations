@@ -271,7 +271,7 @@ body:has(dialog[open]){overflow:hidden}
 .viewer .frame{container-type:size;display:grid;place-items:center;grid-template:100% / 100%}
 .viewer .adjusted{width:min(100%,75cqh)}
 .viewer button{z-index:2}
-.adjusted img.salon-photo{display:block;width:100%;height:100%;object-fit:fill;max-height:none;border:0;border-radius:0;margin:0;box-shadow:none}
+.adjusted img.salon-photo{display:block;width:100%;height:100%;object-fit:cover;max-height:none;border:0;border-radius:0;margin:0;box-shadow:none}
 .p8 img{transform:rotate(-4deg) scale(1.095)}
 .p1 img{transform:translate(-2%,5%) scale(1.53)}
 .p12:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 25% 10% at 53% 14%,rgba(81,3,11,.34),transparent);mix-blend-mode:multiply;pointer-events:none}
