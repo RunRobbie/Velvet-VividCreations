@@ -1,156 +1,71 @@
-// Keep the approved poster as the permanent background. All clips are local.
-window.vvMotion = (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  const files = {hair:'hair.mp4',velvet:'velvet.mp4',vivid:'vivid.mp4'}
-  let paused=false,stopIdle,flight,selected
-  try {paused=localStorage.getItem('vv-pause')==='yes'} catch {}
-  const disabled=()=>reduce.matches || paused
-  const make=(tag,cls)=>{
-    const e=document.createElement(tag)
-    e.className=cls
-    e.setAttribute('aria-hidden','true')
-    return e
+window.vvMotion=(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)')
+ let pause=reduce.matches,clean=()=>{},cancel=()=>{},pair=[]
+ let savedPause=false
+ try {savedPause=localStorage.getItem('vv-pause')==='yes'} catch {}
+ pause=pause||savedPause
+ const make=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls})
+ function home(room){
+  const lights=make('div','lights'),btn=make('button','motion-switch')
+  lights.setAttribute('aria-hidden','true')
+  room.prepend(lights);room.append(btn)
+  if(!pair.length)pair=['Velvet','Vivid'].map(name=>{
+   const panel=make('div','hair-panel '+name.toLowerCase()),poster=new Image(),v=make('video','')
+   poster.src=name+'Still.webp';poster.alt=''
+   v.loop=true;v.playsInline=true;v.muted=true;v.defaultMuted=true;v.disablePictureInPicture=true
+   v.preload='metadata';v.src=name+'-10s.mp4'
+   v.onplaying=()=>v.classList.add('played')
+   panel.append(poster,v)
+   return {panel,v}
+  })
+  for(const {panel} of pair)lights.append(panel)
+  for(const name of ['velvet','vivid'])lights.append(make('div','rail '+name),make('div','floor '+name))
+  let on=true,inView=true
+  function refresh(){
+   if(!on)return
+   const stop=pause||document.hidden||!inView
+   lights.classList.toggle('rest',stop)
+   btn.title=pause?'Play hair animations':'Pause hair animations'
+   btn.setAttribute('aria-label',btn.title)
+   btn.innerHTML=pause?'▶':'<i></i><i></i>'
+   for(const {v} of pair){
+    if(stop)v.pause()
+    else v.play().catch(e=>{if(on&&e.name==='NotAllowedError'&&!pause){pause=true;refresh()}})
+   }
   }
-  const assets=new Map()
-  function clip(key){
-    if(assets.has(key))return assets.get(key)
-    const v=make('video',key==='hair'?'strands':'entry')
-    v.muted=true
-    v.defaultMuted=true
-    v.playsInline=true
-    v.loop=key==='hair'
-    v.preload='auto'
-    v.disablePictureInPicture=true
-    v.src=files[key]
-    assets.set(key,v)
-    return v
+  function align(){lights.style.width=getComputedStyle(room).backgroundSize.split(' ')[0]}
+  function pref(){pause=reduce.matches||savedPause;refresh()}
+  btn.onclick=()=>{
+   savedPause=pause=!pause
+   try {localStorage.setItem('vv-pause',pause?'yes':'no')} catch {}
+   refresh()
   }
-  function home(room){
-    const control=document.createElement('button')
-    control.className='motion-switch'
-    const scene=make('div','lights')
-    room.prepend(scene)
-    room.append(control)
-    const align=()=>{scene.style.width=getComputedStyle(room).backgroundSize.split(' ')[0]}
-    align()
-    for(const name of ['velvet','vivid'])scene.append(make('div','rail '+name),make('div','floor '+name))
-    let visible=true,alive=true,loop
-    function label(){
-      control.title=paused?'Play decorative motion':'Pause decorative motion'
-      control.setAttribute('aria-label',control.title)
-      control.innerHTML=paused?'&#9654;':'<i></i><i></i>'
-      room.classList.toggle('still',disabled())
-    }
-    function refresh(){
-      if(!alive)return
-      label()
-      const rest=disabled()||document.hidden||!visible
-      scene.classList.toggle('rest',rest)
-      if(rest){loop?.pause();return}
-      if(!loop){
-        loop=clip('hair')
-        scene.prepend(loop)
-        loop.onplaying=()=>loop.classList.add('ready')
-        loop.onerror=()=>loop.classList.remove('ready')
-        if(!navigator.connection?.saveData){
-          clip('velvet');clip('vivid')
-        }
-      }
-      loop.play().catch(()=>loop.classList.remove('ready'))
-    }
-    control.onclick=()=>{
-      paused=!paused
-      try{localStorage.setItem('vv-pause',paused?'yes':'no')}catch{}
-      refresh()
-    }
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()})
-    const size=new ResizeObserver(align)
-    observer.observe(room);size.observe(room)
-    document.addEventListener('visibilitychange',refresh)
-    reduce.addEventListener('change',refresh)
-    stopIdle=()=>{
-      alive=false;observer.disconnect();size.disconnect()
-      if(loop){loop.pause();loop.onplaying=loop.onerror=null}
-      document.removeEventListener('visibilitychange',refresh)
-      reduce.removeEventListener('change',refresh)
-    }
-    refresh()
-  }
-
-  function enter(room,key){
-    if(disabled()||!room.animate)return
-    const video=clip(key)
-    if(video.error)return
-    const rect=room.getBoundingClientRect()
-    const width=room.querySelector('.lights').getBoundingClientRect().width
-    if(!width||rect.top < -10 || rect.bottom>innerHeight+5)return
-    const layer=make('div','journey')
-    Object.assign(layer.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',maskImage:getComputedStyle(room).maskImage})
-    const film=make('div','passage')
-    film.style.backgroundImage=getComputedStyle(room).backgroundImage
-    film.style.backgroundSize=width+'px 100%'
-    const labels=room.cloneNode(false)
-    for(const link of room.querySelectorAll('a'))labels.append(link.cloneNode(true))
-    labels.inert=true
-    const size=width*1160/1199
-    Object.assign(video.style,{width:size+'px',height:rect.height+'px',left:(rect.width-size)/2+'px'})
-    film.append(video)
-    layer.append(film,labels)
-    let guard
-    function finish(){
-      clearTimeout(guard)
-      layer.remove()
-      document.body.classList.remove('travel')
-      window.removeEventListener('resize',finish)
-      document.removeEventListener('visibilitychange',finish)
-      reduce.removeEventListener('change',finish)
-      video.onended=video.onerror=null
-      video.pause()
-      video.getAnimations().forEach(a=>a.cancel())
-      flight=null
-    }
-    flight=finish
-    window.addEventListener('resize',finish)
-    document.addEventListener('visibilitychange',finish)
-    reduce.addEventListener('change',finish)
+  const io=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting; refresh()})
+  const ro=new ResizeObserver(align)
+  io.observe(room);ro.observe(room);align()
+  document.addEventListener('visibilitychange',refresh)
+  reduce.addEventListener('change',pref)
+  clean=()=>{on=false;io.disconnect();ro.disconnect();document.removeEventListener('visibilitychange',refresh);reduce.removeEventListener('change',pref);pair.forEach(({v})=>v.pause())}
+  refresh()
+ }
+ function before(id){
+  cancel();clean();clean=()=>{}
+  const room=document.querySelector('main .room')
+  if(room && !reduce.matches&&!pause&&['velvet','vivid'].includes(id)){
+   const rect=room.getBoundingClientRect()
+   if(rect.top>=-1&&rect.bottom<=innerHeight+1){
+    const layer=room
+    layer.style.cssText='position:fixed;z-index:6;pointer-events:none;min-height:0;max-width:none;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;transform-origin:'+(id==='velvet'?'30%':'70%')+' 34%;'
     document.body.append(layer)
-    document.body.classList.add('travel')
-    guard=setTimeout(finish,1650)
-    video.currentTime=0
-    video.onerror=finish
-    video.onended=finish
-    const duration=1450
-    video.play().catch(()=>{if(flight===finish)finish()})
-    labels.animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'})
-    const ratio=size/rect.height
-    video.animate([
-      {opacity:0,transform:'scale(1,1)'},
-      {opacity:1,transform:'scale(1,1)',offset:.11},
-      {opacity:1,transform:'scale('+Math.max(1,1/ratio)+','+Math.max(1,ratio)+')'}
-    ],{duration,fill:'both'})
-    layer.animate([{opacity:1,offset:.7},{opacity:0}],{duration,fill:'both'}).onfinish=finish
+    layer.querySelectorAll('.arch,button').forEach(el=>el.animate({opacity:[1,0]},{duration:210,fill:'forwards'}))
+    layer.inert=true
+    const anim=layer.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.55)',opacity:1,offset:.58},{transform:'scale(2.2)',opacity:0}],{duration:850,easing:'cubic-bezier(.38,.08,.3,1)',fill:'both'})
+    cancel=()=>{layer.remove();cancel=()=>{}}
+    anim.onfinish=cancel
+   }
   }
-
-  document.addEventListener('click',event=>{
-    const arch=event.target.closest('.arch')
-    if(!arch||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
-    if(selected||flight){event.preventDefault();return}
-    selected=arch.hash
-    setTimeout(()=>{selected=null},250)
-  },true)
-  function before(id){
-    flight?.()
-    stopIdle?.();stopIdle=null
-    const room=$('.room')
-    if(room && selected===location.hash && (id==='velvet'||id==='vivid')){
-      try{enter(room,id)}catch(error){flight?.();console.warn('Static entry',error)}
-    }
-    selected=null
-    document.body.dataset.page=id
-  }
-  function after(){
-    const room=$('main .room')
-    if(room && window.ResizeObserver && window.IntersectionObserver)home(room)
-  }
-  return {before,after}
+  document.body.dataset.page=id
+ }
+ function after(){const r=document.querySelector('main .room');if(r&&window.ResizeObserver&&window.IntersectionObserver)home(r)}
+ return {before,after}
 })()
