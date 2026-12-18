@@ -18,10 +18,10 @@ const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]
 const link=(id,label,cls='btn')=>'<a class="'+cls+'" href="#/'+id+'">'+label+'</a>'
 const nav=items=>items.map(([id,label,symbol])=>link(id,icon(symbol||id)+'<span>'+label+'</span>','nav')).join('')
 menu.innerHTML=nav([['','Home','home'],['services','Services'],['gallery','Portfolio'],['book','Book'],['gifts','Gift Cards'],['about','About'],['contact','Contact'],['new','New Guests','concierge'],['care','Care Guides'],['studio','Try Your Look']])
-$('#dock').innerHTML='<div class="wide">'+nav([['concierge','Color Experience'],['studio','Try Your Look'],['gallery','Transformation Gallery'],['care','Maintenance Guides'],['gifts','Gift Cards'],['book','Book Your Appointment']])+'</div><div class="compact">'+nav([['concierge','Color'],['style','Tailored<br>Hair Design'],['gallery','Gallery'],['care','Care'],['book','Book']])+'</div>'
+$('#dock').innerHTML='<div class="wide">'+nav([['concierge','Color Experience'],['studio','Try Your Look'],['gallery','Portfolio'],['care','Maintenance Guides'],['gifts','Gift Cards'],['book','Book Your Appointment']])+'</div><div class="compact">'+nav([['concierge','Color'],['style','Tailored<br>Hair Design'],['gallery','Gallery'],['care','Care'],['book','Book']])+'</div>'
 function closeMenu(){toggle.setAttribute('aria-expanded','false')}
 toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();toggle.focus()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog[open]')){closeMenu();toggle.focus()}})
 document.addEventListener('click',e=>{if(!toggle.contains(e.target))closeMenu()})
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))closeMenu()})
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -50,27 +50,96 @@ const services={
 const art=id=>'<div aria-hidden="true" class="art '+id+'"></div>'
 const cards=ids=>'<div class="grid">'+ids.map(id=>link(id,art(id)+'<h2>'+names[id]+' ›</h2>','card')).join('')+'</div>'
 const consult=link('consultation','Plan a consultation')
-const sample='Illustrative color studies · No client photos'
 const studies=[
  ['Chestnut ribbons','velvet','Warm highlights against a deep brunette base.','none'],
  ['Honey blonde','velvet','Soft golden dimension with brighter ends.','sepia(.85) brightness(1.65)'],
  ['Raspberry silk','vivid','A deep berry base with bright pink accents.','none'],
  ['Black orchid','vivid','Violet over dark roots for a cooler finish.','hue-rotate(-62deg)']
 ]
+const looks=[
+ [2,'Mocha Dimension','velvet','Soft brunette waves with fine, cool highlights'],
+ [17,'Golden Balayage','velvet','Golden ribbons through a deep brunette base'],
+ [6,'Raspberry Ombré','vivid','Straight brunette hair melting into raspberry ends'],
+ [16,'Midnight Violet','vivid','Indigo and violet curls with dark roots',15],
+ [4,'Sunset Melt','vivid','Berry waves blending into bright orange tips'],
+ [3,'Vanilla Blonde','velvet','Pale blonde curls with a soft shadow root'],
+ [14,'Scarlet Waves','vivid','Scarlet waves with pink reflections',13],
+ [8,'Dimensional Blonde','velvet','Face-framing layers with fine blonde highlights'],
+ [5,'Copper & Platinum','vivid','Copper hair with a contrasting platinum face frame'],
+ [7,'Espresso Waves','velvet','Deep brunette curls with subtle warm highlights'],
+ [9,'Smoky Rose','vivid','Cool blonde layers with pastel pink accents'],
+ [11,'Champagne Silk','velvet','Long golden blonde hair in a loose twist'],
+ [12,'Ruby Red','vivid','Rich ruby red on long straight hair'],
+ [1,'Champagne Highlights','velvet','Fine champagne highlights on a shoulder-length cut'],
+ [10,'Platinum Dimension','velvet','Dark roots blended into straight platinum blonde lengths']
+]
+const photo=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
+const filters=['all','velvet','vivid','style']
+const styles=[1,3,8,10,11,14,16]
+const matches=(look,f)=>f==='all'||look[2]===f||(f==='style'&&styles.includes(look[0]))
+const slides=f=>looks.filter(l=>matches(l,f)).flatMap(([n,title,id,desc,extra])=>
+ [n,extra].filter(Boolean).map(num=>({num,title,id,desc:desc+(num===extra?' — alternate view':'')})))
 function gallery(filter){
- return '<p>'+sample+'</p>'+['all','velvet','vivid'].map(k=>link('gallery/'+k,names[k]||'All','btn '+(filter===k?'active':''))).join('')+
- '<div class="grid">'+studies.map(([title,id,,tone],i)=>filter==='all'||filter===id?link('look/'+i,'<div style="filter:'+tone+'">'+art(id)+'</div><h2>'+title+' ›</h2>','card'):'').join('')+'</div>'
+ return '<div class="photo-filters" role="group" aria-label="Filter portfolio">'+filters.map(k=>link('gallery/'+k,names[k]||'All','btn '+(filter===k?'active':''))).join('')+'</div>'+
+ '<div class="lookbook">'+looks.map((look,i)=>{
+ const [n,title,id,desc]=look
+ return matches(look,filter)?link('look/'+i+'/'+filter,photo(n,desc,true)+'<span>'+esc(title)+'</span>','look-card'):''
+ }).join('')+'</div>'+link('concierge','Start a color consultation')+link('book/'+(filter==='all'?'':filter),'Book a visit')
 }
 function detail(i){
- const [title,id,desc,tone]=studies[i]
- return [title,'<p>Illustrative shade comparison · Drag or use arrow keys</p><div class="compare '+id+'"><div class="after '+id+'" style="filter:'+tone+'"></div><span>Original study</span><span>Simulated shade</span><input aria-label="Original shade percentage" type="range" value="50"></div><p>'+desc+'</p>'+link(id,'Explore '+names[id])+link('gallery','All studies')]
+ const look=looks[i], [n,title,id,desc,extra]=look
+ const f=location.hash.split('/')[3],filter=matches(look,f)?f:'all'
+ return [title,'<div class="look-view">'+photo(n,desc)+(extra?photo(extra,desc+' — alternate view'):'')+'</div><p>'+desc+'.</p>'+link('gallery/'+filter,'Back to gallery')+link('book/'+(filter==='style'?filter:id),'Book a visit','btn primary')+link('concierge','Color consultation')]
 }
+function openPhoto(i,f){
+ const dialog=document.createElement('dialog')
+ dialog.className='viewer'
+ dialog.setAttribute('aria-label','Portfolio viewer')
+ const items=slides(f)
+ let index=items.findIndex(item=>item.num===looks[i][0])
+ dialog.innerHTML='<button autofocus aria-label="Close photo" class="dismiss">×</button><button aria-label="Previous photo" class="prev">‹</button><button aria-label="Next photo" class="next">›</button><div class="frame"></div><div class="caption" aria-live="polite"></div><div class="actions"></div>'
+ function show(delta){
+  index=(index+delta+items.length)%items.length
+  const {num,title,id,desc}=items[index]
+  dialog.querySelector('.frame').innerHTML=photo(num,desc).replace('photos/','photos/full/')
+  dialog.querySelector('.caption').textContent=title+' · '+(index+1)+' / '+items.length
+  const service=f==='style'?f:id
+  dialog.querySelector('.actions').innerHTML=link('book/'+service,'Book '+(service==='style'?'a style':names[id]))+link('concierge','Color consultation')
+ }
+ dialog.querySelector('.prev').onclick=()=>show(-1)
+ dialog.querySelector('.next').onclick=()=>show(1)
+ dialog.querySelector('.dismiss').onclick=()=>dialog.close()
+ dialog.querySelector('.actions').onclick=e=>{if(e.target.closest('a'))dialog.close()}
+ dialog.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();show(e.key==='ArrowRight'?1:-1)}}
+ let start
+ dialog.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null}
+ dialog.ontouchcancel=()=>{start=null}
+ dialog.ontouchend=e=>{
+  if(!start)return
+  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
+  start=null
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();show(dx<0?1:-1)}
+ }
+ const close=()=>dialog.close()
+ window.addEventListener('hashchange',close)
+ dialog.onclose=()=>{window.removeEventListener('hashchange',close);dialog.remove()}
+ document.body.append(dialog)
+ show(0)
+ dialog.showModal()
+}
+document.addEventListener('click',e=>{
+ const card=e.target.closest('.look-card')
+ if(!card||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!window.HTMLDialogElement)return
+ const [,,i,f]=card.hash.split('/')
+ e.preventDefault()
+ openPhoto(Number(i),f)
+})
 function page(id,arg){
  if(Object.hasOwn(names,id))return [names[id]+(['velvet','vivid'].includes(id)?' Collection':''),art(id)+'<p>'+services[id]+'</p>'+link('book/'+id,'Book '+names[id])+(id==='consultation'?link('new','New guest guide'):consult)]
  switch(id){
  case 'services':return ['Services',cards(Object.keys(names))+link('concierge','Find my color')]
- case 'gallery':return ['Transformation Gallery',gallery(['velvet','vivid'].includes(arg)?arg:'all')]
- case 'look':return detail(/^[0-3]$/.test(arg)?arg:0)
+ case 'gallery':return ['Portfolio',gallery(filters.includes(arg)?arg:'all')]
+ case 'look':return detail(Object.hasOwn(looks,arg)&&arg!=="length"?arg:0)
  case 'concierge':return ['Color Consultation','']
 
  case 'new':case 'policies':return ['New Guests','<p>Bring a photo of your goal and a list of past color treatments, including box dye. Tell Kaylee how much time you like to spend styling at home.</p><p>Confirm pricing, timing and cancellation terms before booking.</p>'+consult+link('concierge','Find my color')]
@@ -97,7 +166,7 @@ function compose(id,arg,title,body){
  style:['Cut & shape','Event styling','Finishing touches'],
  consultation:['Color history','Inspiration photos','Upkeep & timing']
  }[id]
- return spread(film?'<video playsinline muted loop preload="none" poster="'+name+'Still.webp'+'" src="'+name+'-10s.mp4'+'"></video><button aria-label="Play animation">▶</button>':'',lead(film?'The color collections':brand,'<em>'+name+'</em>'+(film?' Collection':''),'<p>'+services[id]+'</p><small>'+options.join(' &nbsp;·&nbsp; ')+'</small><br>'+gold('book/'+id,id==='consultation'?'Book a consultation':'Book '+name)+(film?link('gallery/'+id,'View shades'):link('new','First visit'))+rows(film?row(id==='velvet'?'vivid':'velvet','Explore '+(id==='velvet'?'Vivid':'Velvet')):row('services','All services'),row('concierge','Find my color'))))
+ return spread(film?'<video playsinline muted loop preload="none" poster="'+name+'Still.webp'+'" src="'+name+'-10s.mp4'+'"></video><button aria-label="Play animation">▶</button>':photo(id==='style'?1:9),lead(film?'The color collections':brand,'<em>'+name+'</em>'+(film?' Collection':''),'<p>'+services[id]+'</p><small>'+options.join(' &nbsp;·&nbsp; ')+'</small><br>'+gold('book/'+id,id==='consultation'?'Book a consultation':'Book '+name)+(film?link('gallery/'+id,'View portfolio'):link('new','First visit'))+rows(film?row(id==='velvet'?'vivid':'velvet','Explore '+(id==='velvet'?'Vivid':'Velvet')):row('services','All services'),row('concierge','Find my color'))))
  }
  if(id==='book')return lead('Appointments',arg&&Object.hasOwn(names,arg)?'Book <em>'+names[arg]+'</em>':'Choose a <em>service</em>',arg&&Object.hasOwn(names,arg)?'<p>'+services[arg]+'</p>'+checkout(false,arg)+link('book','Change service'):rows(...Object.keys(names).map(k=>row('book/'+k,names[k])))+link('new','First visit')+link('concierge','Help me choose'))
  if(id==='new'||id==='policies')return spread('',lead('New guests','Your <em>first visit</em>', '<p>Bring a photo of a look you love and one you’d like to avoid.</p>'+['Before you book','Your color history','Timing & upkeep','What should I bring?','Deposits & cancellations','What happens at my visit?'].map((s,i)=>'<details '+(!i?'open':'')+'><summary>'+s+'</summary><p>'+['Confirm pricing, timing and cancellation terms with Kaylee. For a major color change, start with a consultation.','Include past lightening, box dye and chemical treatments, even if the color has faded.','Tell Kaylee how you style your hair and how often you’d like to come back for a refresh.','Bring a goal photo and details of your usual styling routine. For an updo, bring any hair accessories.','Check the current terms in Square before confirming. Ask Kaylee about deposits, late arrivals and changes if anything is unclear.','Start by agreeing on the look, timing and price. Ask which steps may need another appointment and how to care for the result.'][i]+'</p></details>').join('')+gold('consultation','Plan a consultation')))
@@ -154,7 +223,7 @@ let answers=[]
 function flow(id,arg){
  let g=groups.includes(arg)?arg:'velvet'
  if(id==='services'||id==='book'){
- return top3('Velvet &amp; Vivid Creations',id==='book'?'Choose a <em>service</em>':'The service <em>menu</em>')+switcher(id,g)+'<div class="board '+g+'"><div class="portrait '+g+'"></div><div class="offer"><small>Explore your options</small>'+list3.map((a,i)=>a[0]===g?link('visit/'+i,'<strong>'+esc(a[1])+'</strong><b aria-hidden="true"></b><span>'+esc(a[2])+'</span>','item'):'').join('')+'</div></div>'+link('concierge','Find my color','btn primary')+link('new','First visit?')+link('care/'+g,'Care guide')
+ return top3('Velvet &amp; Vivid Creations',id==='book'?'Choose a <em>service</em>':'The service <em>menu</em>')+switcher(id,g)+'<div class="board '+g+'"><div class="portrait '+g+'">'+photo((id==='care'?{velvet:10,vivid:6,style:1,consultation:9}:{velvet:17,vivid:4,style:8,consultation:2})[g])+'</div><div class="offer"><small>Explore your options</small>'+list3.map((a,i)=>a[0]===g?link('visit/'+i,'<strong>'+esc(a[1])+'</strong><b aria-hidden="true"></b><span>'+esc(a[2])+'</span>','item'):'').join('')+'</div></div>'+link('concierge','Find my color','btn primary')+link('new','First visit?')+link('care/'+g,'Care guide')
  }
  if(id==='visit'){
  let i=list3.findIndex((_,j)=>String(j)===arg);if(i<0)i=7
@@ -163,7 +232,7 @@ function flow(id,arg){
  }
  if(id==='care'){
   const heading=g==='style'?'Style':names[g]+' <em>care guide</em>'
-  return top3('Maintenance guides',heading)+switcher(id,g)+'<div class="board care-board '+g+'"><div class="portrait '+g+'"></div><div class="offer care-copy">'+careRows(careSections[g])+(g==='style'?'<section class="texture-care"><h2>Texture &amp; Treat</h2>'+careRows(textureCare)+'</section>':'')+link('book/'+g,'Plan a visit','btn primary')+'</div></div>'
+  return top3('Maintenance guides',heading)+switcher(id,g)+'<div class="board care-board '+g+'"><div class="portrait '+g+'">'+photo((id==='care'?{velvet:10,vivid:6,style:1,consultation:9}:{velvet:17,vivid:4,style:8,consultation:2})[g])+'</div><div class="offer care-copy">'+careRows(careSections[g])+(g==='style'?'<section class="texture-care"><h2>Texture &amp; Treat</h2>'+careRows(textureCare)+'</section>':'')+link('book/'+g,'Plan a visit','btn primary')+'</div></div>'
  }
  if(id==='concierge'){
  const k=answers.length
