@@ -19,7 +19,14 @@ article .btn,.viewer .btn{letter-spacing:.075em;max-width:100%;padding:10px 18px
 #dock .wide svg{width:22px}
 #menu .nav{letter-spacing:.08em}
 #menu a:nth-child(n+9){display:flex}
-@media(min-width:1001px){#menu a[href="#/care"],#menu a[href="#/concierge"]{display:none}}
+@media(min-width:1001px){
+ body:not(.home){--side:clamp(230px,19.5vw,310px)}
+ body:not(.home) header{padding:3vh 0}
+ body:not(.home) header>a{display:block;width:94%;margin:0 auto 3vh}
+ body:not(.home) header img{margin:0}
+ body:not(.home) #menu{padding-inline:1vw}
+ #menu a[href="#/care"],#menu a[href="#/concierge"]{display:none}
+}
 .action-row,.choices{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:18px auto}
 .action-row .btn,.choices .btn{margin:0}
 .spread .action-row,.guide .action-row,.contact-grid .action-row{justify-content:flex-start}
@@ -93,12 +100,22 @@ details summary:after{color:var(--accent)}
  .question.visual:has(button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:1000px){
- body:not(.home){--top:66px;--dock:76px}
- body:not(.home) header img{height:60px}
+ body:not(.home){
+  --brand-height:clamp(84px,min(28vw,12dvh),112px);
+  --top:calc(var(--brand-height) + 8px + env(safe-area-inset-top,0px));
+  --dock:76px
+ }
+ body:not(.home) header{display:grid;place-items:center;padding-top:env(safe-area-inset-top,0px)}
+ body:not(.home) header img{height:var(--brand-height);max-width:calc(94vw - 108px);object-fit:contain}
+ body:not(.home) #toggle{top:calc(env(safe-area-inset-top,0px) + var(--brand-height) / 2 - 19px)}
+ body:not(.home) #menu{top:var(--top);max-height:calc(100dvh - var(--top) - 8px - var(--safe))}
  #dock .compact .nav{font-size:clamp(10px,2.65vw,13px);letter-spacing:0;text-transform:none}
  #menu{max-height:calc(100dvh - 75px - env(safe-area-inset-top));min-width:min(225px,90vw)}
  #menu a{min-height:46px}
  #dock .compact span{max-width:100%}
+}
+@media(max-width:1000px) and (max-height:450px){
+ body:not(.home){--brand-height:74px}
 }
 @media(max-width:750px){
  article{width:91%;padding:19px 0 26px}
