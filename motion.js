@@ -37,22 +37,74 @@ window.vvMotion=(()=>{
   clean=()=>{on=false;document.removeEventListener('pointerdown',refresh);io.disconnect();ro.disconnect();document.removeEventListener('visibilitychange',refresh);reduce.removeEventListener('change',refresh);pair.forEach(({v})=>v.pause())}
   refresh()
  }
- function before(id){
-  cancel();clean();clean=()=>{}
-  const room=document.querySelector('main .room')
-  if(room && !reduce.matches&&['velvet','vivid'].includes(id)){
-   const rect=room.getBoundingClientRect()
-   if(rect.top>=-1&&rect.bottom<=innerHeight+1){
-    const layer=room
-    layer.style.cssText='position:fixed;z-index:6;pointer-events:none;min-height:0;max-width:none;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;transform-origin:'+(id==='velvet'?'30%':'70%')+' 34%;'
-    document.body.append(layer)
-    layer.querySelectorAll('.arch').forEach(el=>el.animate({opacity:[1,0]},{duration:210,fill:'forwards'}))
-    layer.inert=true
-    const anim=layer.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.55)',opacity:1,offset:.58},{transform:'scale(2.2)',opacity:0}],{duration:850,easing:'cubic-bezier(.38,.08,.3,1)',fill:'both'})
-    cancel=()=>{layer.remove();cancel=()=>{}}
-    anim.onfinish=cancel
-   }
+ // Keep the original room playing over the incoming page. A separate fade
+ // lets the camera follow one continuous curve without a mid-zoom speed jump.
+ function enter(room,id){
+  const main=room.parentElement
+  const rect=room.getBoundingClientRect()
+  const arch=room.querySelector('.arch.'+id)
+  if(!arch||!rect.width||!rect.height||rect.bottom<=0||rect.top>=innerHeight)return false
+  const target=arch.getBoundingClientRect()
+  const left=main.getBoundingClientRect().left
+  const style=getComputedStyle(main)
+  const bottom=parseFloat(style.paddingBottom)||0
+  const stage=make('div','collection-entry')
+  stage.setAttribute('aria-hidden','true')
+  Object.assign(stage.style,{
+   position:'fixed',zIndex:'6',overflow:'hidden',pointerEvents:'auto',
+   top:'0',right:'0',left:left+'px',bottom:bottom+'px',background:style.background
+  })
+  const x=target.left+target.width/2-rect.left
+  const y=target.top+target.height/2-rect.top
+  const dx=(rect.width/2-x)*.72
+  const dy=(rect.height/2-y)*.55
+  const finishHome=clean
+  clean=()=>{}
+  let done=false
+  function finish(){
+   if(done)return
+   done=true
+   reduce.removeEventListener('change',finish)
+   document.removeEventListener('visibilitychange',finish)
+   window.removeEventListener('orientationchange',finish)
+   finishHome()
+   stage.remove()
+   cancel=()=>{}
   }
+  cancel=finish
+  try{
+   document.body.append(stage)
+   room.inert=true
+   Object.assign(room.style,{
+    position:'absolute',left:(rect.left-left)+'px',top:rect.top+'px',
+    width:rect.width+'px',height:rect.height+'px',minHeight:'0',maxWidth:'none',
+    transformOrigin:x+'px '+y+'px',pointerEvents:'none'
+   })
+   if(stage.moveBefore)stage.moveBefore(room,null)
+   else stage.append(room)
+   const duration=2200
+   const ease='cubic-bezier(.4,0,.26,1)'
+   room.querySelectorAll('.arch').forEach(el=>el.animate(
+    [{opacity:1},{opacity:0}],{duration:600,easing:'ease-in-out',fill:'forwards'}
+   ))
+   room.animate([
+    {transform:'translate3d(0,0,0) scale(1)'},
+    {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(1.85)'}
+   ],{duration,easing:ease,fill:'both'})
+   const fade=stage.animate([{opacity:1},{opacity:0}],
+    {delay:950,duration:duration-950,easing:'ease-in-out',fill:'both'})
+   fade.onfinish=fade.oncancel=finish
+   reduce.addEventListener('change',finish)
+   document.addEventListener('visibilitychange',finish)
+   window.addEventListener('orientationchange',finish)
+  }catch{finish()}
+  return true
+ }
+ function before(id){
+  cancel()
+  const room=document.querySelector('main .room')
+  const entering=room&&!reduce.matches&&room.animate&&['velvet','vivid'].includes(id)&&enter(room,id)
+  if(!entering){clean();clean=()=>{}}
   document.body.dataset.page=id
  }
  function after(){const r=document.querySelector('main .room');if(r&&window.ResizeObserver&&window.IntersectionObserver)home(r)}
