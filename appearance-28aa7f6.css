@@ -29,19 +29,3 @@ header img{
  .spread.bio{grid-template-columns:47% 48%;gap:5%}
  .spread.bio .window:has(.salon-photo){max-width:480px;height:auto;aspect-ratio:3/4}
 }
-
-/* Only the Velvet and Vivid collections contain a video arch. */
-@media(max-width:750px){
- .spread.collection>.window:has(>video){
-  width:94%;max-width:350px;
-  height:min(54vw,clamp(158px,26dvh,245px));
- }
-}
-@media(min-width:751px) and (max-width:1000px){
- .spread.collection:has(>.window>video){grid-template-columns:42% 53%}
- .spread.collection>.window:has(>video){height:clamp(415px,55dvh,465px)}
-}
-@media(min-width:1001px){
- .spread.collection:has(>.window>video){grid-template-columns:46% 49%;gap:5%}
- .spread.collection>.window:has(>video){height:clamp(390px,58dvh,650px)}
-}
