@@ -40,18 +40,17 @@
 
 #more-toggle{display:none}
 #menu-extra{display:contents}
-#menu .visit-link{display:block;text-align:left;width:100%;min-height:44px;flex-shrink:0;margin-top:6px;border-top:1px solid #af866b55;padding:10px 16px;font:14px/1.4 DM,sans-serif;color:#dbc6bc;text-decoration:none}
+#menu .visit-link{display:flex;align-items:center;text-align:left;width:100%;min-height:44px;flex-shrink:0;margin-top:6px;border-top:1px solid #af866b55;padding:10px 16px;font:14px/1.4 DM,sans-serif;color:#dbc6bc;text-decoration:none}
 #menu .visit-link:hover{color:#ffdda8}
 @media(min-width:1001px){
  #more-toggle{display:flex;width:100%}
  #more-toggle[aria-expanded=false]+#menu-extra{display:none}
  #menu #menu-extra a.nav{display:flex}
 }
-.visit-options button[hidden]{display:none}
-dialog.visit-options{width:min(92vw,445px);max-height:88dvh;background:#211119;color:#f9e6d8;border:1px solid #af866b;border-radius:18px;padding:clamp(16px,4vw,28px);font:15px/1.5 DM,sans-serif;text-align:left}
-.visit-options::backdrop{background:#0c050bd9}
-.visit-options h2{font:32px/1.1 CG,serif;color:#ffdfac;margin:0}
-.visit-options button{display:block;width:100%;border:1px solid #af866b;min-height:44px;padding:9px;border-radius:30px;margin-top:10px;color:#ffe1b6}
-.visit-options button:is(:hover,:focus-visible){background:#522237}
-.visit-options button[value=close]{border-color:transparent}
-.visit-options [role=status]{color:#ffda9e}
+#intake .form-privacy{text-decoration:none;white-space:nowrap}
+.home-privacy{display:none}
+.home .home-privacy{display:flex;align-items:center;justify-content:center;position:fixed;z-index:2;bottom:calc(var(--dock) + var(--safe) + 2px);right:2%;min-height:36px;padding-inline:12px;font:13px/1.4 DM,sans-serif;letter-spacing:.035em;color:#f1cf99;background:#12090dd9;border-radius:24px;text-decoration:none}
+.home .home-privacy:hover,#intake .form-privacy:hover{color:white}
+@media(max-width:600px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:10/19){
+ .home .home-privacy{bottom:calc(var(--dock) + var(--safe) + 42px)}
+}

@@ -22,7 +22,8 @@ const primary=[['','Home','home'],['services','Services'],['gallery','Portfolio'
 if(square(salon.gifts)) primary.push(['gifts','Gift Cards'])
 menu.innerHTML=nav(primary)+
  '<button type="button" class="nav" id="more-toggle" aria-expanded="false" aria-controls="menu-extra"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21M3 12H21M3 19H21"/></svg>More</button>'+
- '<div id="menu-extra">'+nav([['care','Care Guides'],['concierge','Find my color']])+'</div>'
+ '<div id="menu-extra">'+nav([['care','Care Guides'],['concierge','Find my color']])+
+ '<a href="/privacy" class="visit-link">Privacy Notice</a></div>'
 const moreToggle=$('#more-toggle')
 const shortcuts=[['concierge','Find my color'],['gallery','Portfolio'],['care','Care guides'],['book','Book a visit']]
 const compact=[['concierge','Color'],['services','Services'],['gallery','Portfolio'],['care','Care'],['book','Book']]
@@ -419,9 +420,8 @@ function page(id,arg){
 }
 // Only fixed categories and bounded day gaps. No visitor keys, URLs or client details.
 const activity=(()=>{
- let previous='',session={}
+ let previous='',session={},restored=false
  const key='vv:activity'
- try{session=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
  // Keep the short link's attribution even when Instagram strips the referrer.
  // Replace this history entry so refreshes, shares and Back use the homepage.
  const channels=new Map([['/ig','instagram'],['/qr','qr'],['/nfc','nfc'],['/fb','facebook']])
@@ -466,7 +466,10 @@ const activity=(()=>{
  function preference(){
   try{if(/(?:^|; *)vv_optout=1(?:;|$)/.test(document.cookie))return {mode:'off'}}catch{}
   try{
-   const p=JSON.parse(localStorage.getItem(choiceKey))
+   // Legacy opt-outs share a key with dates. Outside the US check only for refusal.
+   const saved=localStorage.getItem(choiceKey)
+   if(!eligible)return {mode:/"mode"\s*:\s*"off"/.test(saved)?'off':'basic'}
+   const p=JSON.parse(saved)
    if(p?.mode==='off'||p?.mode==='basic')return {mode:p.mode}
    if(p?.mode==='auto'&&Array.isArray(p.visits))return p
    // The old consent covered at most 90 days. Do not extend those dates.
@@ -488,46 +491,19 @@ const activity=(()=>{
    session.until=p.until
   }catch{}
  }
- function options(){
-  const owner=ignored(),blocked=signals(),p=preference()
-  const dialog=document.createElement('dialog')
-  dialog.className='visit-options'
-  dialog.setAttribute('aria-labelledby','visit-title')
-  dialog.innerHTML='<h2 id="visit-title">Privacy Notice</h2><p>We track site performance and how visitors use the site to improve browsing and booking.</p>'+
-   '<p role="status"></p>'+
-   (owner||blocked?'':p.mode==='off'?'<button value="auto">Turn studio analytics back on</button>':'<button value="off">Opt out of studio analytics</button>')+
-   '<button value="close">Close</button>'
-  const status=dialog.querySelector('[role=status]')
-  status.textContent=owner?'Exclude through the studio dashboard.':blocked?'Studio analytics are off because of your browser settings.':p.mode==='off'?'Studio analytics are off.':p.mode==='basic'||!eligible?'Basic counts only.':'Studio analytics are on.'
-  dialog.onclick=e=>{
-   const mode=e.target.value
-   if(mode==='close'){dialog.close();return}
-   if(!['off','auto'].includes(mode)||owner||blocked)return
-   session={}
-   try{sessionStorage.removeItem(key)}catch{}
-   try{
-    const domain=/^(www\\.)?velvetandvividcreations\\.com$/.test(location.hostname)?'; Domain=velvetandvividcreations.com':''
-    document.cookie='vv_optout='+(mode==='off'?'1':'0')+'; Max-Age='+(mode==='off'?31536000:0)+'; Path=/; Secure; SameSite=Lax'+domain
-   }catch{}
-   try{
-    if(mode==='off')localStorage.setItem(choiceKey,JSON.stringify({mode}))
-    else localStorage.removeItem(choiceKey)
-   }catch{}
-   if(preference().mode!==mode){status.textContent='This browser could not save your choice. Check site storage settings.';return}
-   status.textContent=mode==='off'?'Studio analytics are off.':'Studio analytics will resume on your next visit.'
-   e.target.hidden=true
-   dialog.querySelector('[value="close"]').focus()
-  }
-  dialog.onclose=()=>{dialog.remove();menuOpener().focus()}
-  document.body.append(dialog)
-  dialog.showModal()
- }
  function hit(event){
   try{
-   if(!location.hostname||signals()||ignored())return
+   if(!location.hostname||signals())return
    if(pending){if(pending.length<32)pending.push(event);return}
+   if(ignored())return
    const p=preference()
    if(p.mode==='off')return
+   // Only restore or save an analytics session after positive US confirmation.
+   // Otherwise memory lasts for this document, including in-page navigation.
+   if(eligible&&!restored){
+    restored=true
+    try{session=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
+   }
    const now=Date.now(),events=[],headers={'Content-Type':'application/json'}
    const fresh=!session.last||now-session.last>=1800000||(channel&&channel!==session.source)
    if(fresh){
@@ -545,7 +521,7 @@ const activity=(()=>{
     else session[event]=true
    }
    if(event)events.push(event)
-   try{sessionStorage.setItem(key,JSON.stringify(session))}catch{}
+   if(eligible)try{sessionStorage.setItem(key,JSON.stringify(session))}catch{}
    if(events.length)fetch('/api/activity',{method:'POST',headers,
     body:JSON.stringify(events),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
   }catch{} // Analytics must never interrupt a visit or a form.
@@ -568,17 +544,8 @@ const activity=(()=>{
   if(id==='look'&&/^\d{1,2}$/.test(arg)&&looks[arg])event='look:'+looks[arg][0]
   hit(event)
  }
- return {hit,page,options,configure}
+ return {hit,page,configure}
 })()
-if(typeof menu!=='undefined'&&menu.append){
- const preferences=document.createElement('button')
- preferences.className='visit-link'
- preferences.type='button'
- preferences.setAttribute('aria-haspopup','dialog')
- preferences.textContent='Privacy Notice'
- preferences.onclick=activity.options
- $('#menu-extra').append(preferences)
-}
 
 function activeRoute(){
  return location.hash.startsWith('#/')?location.hash:'#/'+(window.pageID||'')
