@@ -21,9 +21,21 @@ export function audience(rows,start,end){
  const unique=Math.max(0,atLeast[0])
  const returning=Math.max(0,Math.min(unique,unique-cohorts[0].visits+joinedAgain))
  const series=(names,prefix)=>names.map(([key,label])=>[label,total(prefix+key)])
- return {tracked,unique,returning,cohorts,
+ // Old region counts never contained city information. Keep them separate.
+ const legacy={local:'Space Coast (historical)',fl:'Other Florida (historical)',us:'Other US (historical)',world:'Outside US',unknown:'Unknown','us-unknown':'US · State unknown'}
+ const areas=[]
+ let located=0
+ for(const [key,hits] of Object.entries(n)){
+  if(!key.startsWith('area:'))continue
+  const [,type,state,city]=key.split(':')
+  let label=legacy[type]||'Unknown'
+  if(type==='city'&&state&&city){label=city+', '+state;located+=hits}
+  else if(type==='state'&&state)label='City unknown, '+state
+  areas.push([label,hits])
+ }
+ areas.sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en'))
+ return {tracked,unique,returning,cohorts,located,areas,
   devices:['Mobile','Desktop','Tablet','Unknown'].map(name=>group('device:'+name.toLowerCase(),name)),
   frequency:['1 visit','2–3 visits','4–5 visits','6+ visits'].map((label,i)=>[label,Math.max(0,atLeast[i]-(atLeast[i+1]||0))]),
-  gaps:series([['0','Same day'],['1','Next day'],['7','2–7 days'],['30','8–30 days'],['90','31–90 days'],['180','91–180 days'],['270','181–270 days']],'gap:'),
-  areas:series([['local','Space Coast area'],['fl','Other Florida'],['us','Other US'],['world','Outside US'],['unknown','Unknown']],'area:')}
+  gaps:series([['0','Same day'],['1','Next day'],['7','2–7 days'],['30','8–30 days'],['90','31–90 days'],['180','91–180 days'],['270','181–270 days']],'gap:')}
 }

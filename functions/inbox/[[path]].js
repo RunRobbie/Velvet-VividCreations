@@ -26,7 +26,7 @@ export async function onRequest({request:r,env}){
 <meta name="robots" content="noindex"><link rel="manifest" href="/inbox.webmanifest">
 <link rel="icon" href="/inbox-icon.svg"><title>Dashboard · Velvet &amp; Vivid</title>
 <link rel="stylesheet" href="/consult.css?v=launch1">
-<link rel="stylesheet" href="/dashboard.css?v=audience1"></head>
+<link rel="stylesheet" href="/dashboard.css?v=cities1"></head>
 <body class="desk"><main>
 <header><span>Velvet &amp; Vivid Creations</span><a href="/cdn-cgi/access/logout">Sign out</a></header>
 <h1>Studio dashboard</h1>
@@ -48,7 +48,7 @@ export async function onRequest({request:r,env}){
 <p id="reportNotice" role="status"></p>
 <div role="tabpanel" id="overview" aria-labelledby="homeTab" tabindex="0"></div>
 <div role="tabpanel" id="analytics" aria-labelledby="statsTab" tabindex="0" hidden></div>
-</main><script src="/inbox.js?v=returns270"></script></body></html>
+</main><script src="/inbox.js?v=cities1"></script></body></html>
 `,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"}})
  if(path==='analytics'&&r.method==='GET'){
   const days=Number(url.searchParams.get('days')||7)

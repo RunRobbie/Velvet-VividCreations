@@ -8,15 +8,16 @@ const metrics=new Set([
  ...Array.from({length:9},(_,i)=>'service:'+i),
  ...Array.from({length:28},(_,i)=>'look:'+(i+1)).filter(k=>k!=='look:13'&&k!=='look:15')
 ])
-// Derive broad groups at the edge. Never persist the address, city or browser string.
-function region(cf={}){
- const {country,regionCode,city}=cf
+// Cloudflare network estimates only. Store a single location counter per visit.
+const states=new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI'.split(' '))
+function region(cf){
+ const {country,regionCode,city}=cf||{}
  if(!country||['XX','T1'].includes(country))return 'unknown'
  if(country!=='US')return 'world'
- if(!regionCode)return 'unknown'
- if(regionCode!=='FL')return 'us'
- if(!city)return 'unknown'
- return /^(cape canaveral|cocoa( beach| west)?|rockledge|viera( east| west)?|merritt island|melbourne( beach| village)?|west melbourne|palm bay|titusville|satellite beach|indialantic|indian harbour beach|patrick (space force|air force) base|port st\.? john|mims|grant(-valkaria)?|malabar|barefoot bay|micco|patrick afb|suntree|brevard|sharpes|scottsmoor|palm shores|south patrick shores)$/i.test(city)?'local':'fl'
+ if(!states.has(regionCode))return 'us-unknown'
+ const name=typeof city==='string'?city.normalize('NFC').trim().replace(/ +/g,' '):''
+ if(!/^[\p{L}][\p{L}\p{M} .’'\-]{0,63}$/u.test(name))return 'state:'+regionCode
+ return 'city:'+regionCode+':'+name
 }
 function device(h){
  const ua=h.get('user-agent')||''

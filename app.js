@@ -20,15 +20,23 @@ const nav=items=>items.map(([id,label,symbol])=>link(id,icon(symbol||id)+'<span>
 
 const primary=[['','Home','home'],['services','Services'],['gallery','Portfolio'],['book','Book'],['about','About'],['contact','Contact'],['new','New Guests','concierge']]
 if(square(salon.gifts)) primary.push(['gifts','Gift Cards'])
-menu.innerHTML=nav([...primary,['care','Care Guides'],['concierge','Find my color']])
+menu.innerHTML=nav(primary)+
+ '<button type="button" class="nav" id="more-toggle" aria-expanded="false" aria-controls="menu-extra"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21M3 12H21M3 19H21"/></svg>More</button>'+
+ '<div id="menu-extra">'+nav([['care','Care Guides'],['concierge','Find my color']])+'</div>'
+const moreToggle=$('#more-toggle')
 const shortcuts=[['concierge','Find my color'],['gallery','Portfolio'],['care','Care guides'],['book','Book a visit']]
 const compact=[['concierge','Color'],['services','Services'],['gallery','Portfolio'],['care','Care'],['book','Book']]
 $('#dock').innerHTML='<div class="wide">'+nav(shortcuts)+'</div><div class="compact">'+nav(compact)+'</div>'
 
-function closeMenu(){toggle.setAttribute('aria-expanded','false')}
+function closeMenu(){
+ toggle.setAttribute('aria-expanded','false')
+ moreToggle.setAttribute('aria-expanded','false')
+}
+function menuOpener(){return toggle.offsetWidth?toggle:moreToggle}
+moreToggle.onclick=()=>moreToggle.setAttribute('aria-expanded',String(moreToggle.getAttribute('aria-expanded')!=='true'))
 toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog[open]')){closeMenu();toggle.focus()}})
-document.addEventListener('click',e=>{if(!toggle.contains(e.target))closeMenu()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog[open]')){closeMenu();menuOpener().focus()}})
+document.addEventListener('click',e=>{if(!toggle.contains(e.target)&&!moreToggle.contains(e.target))closeMenu()})
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))closeMenu()})
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 function square(value){
@@ -485,8 +493,8 @@ const activity=(()=>{
   const dialog=document.createElement('dialog')
   dialog.className='visit-options'
   dialog.setAttribute('aria-labelledby','visit-title')
-  dialog.innerHTML='<h2 id="visit-title">Privacy</h2><p>Studio reports count visits, device type, approximate area and actions like booking clicks. For eligible U.S. visits, this browser remembers up to six visit dates. We use only dates from the last 270 days and discard older dates on your next measured visit.</p>'+
-   '<p>Our counters receive day gaps and categories. We don’t save IP addresses or visitor IDs in studio reports. Opting out clears these dates and stops future studio analytics here. Cloudflare measures site performance separately.</p><p role="status"></p>'+
+  dialog.innerHTML='<h2 id="visit-title">Privacy</h2><p>We track site performance and how visitors use the site to improve browsing and booking.</p>'+
+   '<details><summary>How analytics work</summary><p>Studio reports count interactions, device types and approximate locations, including U.S. city and state. Eligible browsers use visit dates from the past 270 days to recognize returns. Opting out clears these dates and stops studio analytics in this browser. Cloudflare measures performance separately.</p></details><p role="status"></p>'+
    (owner||blocked?'':p.mode==='off'?'<button value="auto">Turn studio analytics back on</button>':'<button value="off">Opt out of studio analytics</button>')+
    '<button value="close">Close</button>'
   const status=dialog.querySelector('[role=status]')
@@ -510,7 +518,7 @@ const activity=(()=>{
    e.target.hidden=true
    dialog.querySelector('[value="close"]').focus()
   }
-  dialog.onclose=()=>dialog.remove()
+  dialog.onclose=()=>{dialog.remove();menuOpener().focus()}
   document.body.append(dialog)
   dialog.showModal()
  }
@@ -569,7 +577,7 @@ if(typeof menu!=='undefined'&&menu.append){
  preferences.setAttribute('aria-haspopup','dialog')
  preferences.textContent='Privacy'
  preferences.onclick=activity.options
- menu.append(preferences)
+ $('#menu-extra').append(preferences)
 }
 
 function activeRoute(){

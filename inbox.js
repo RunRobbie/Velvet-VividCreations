@@ -205,12 +205,17 @@ function chart(parent,trend){
   for(const value of [dateLabel(day),count(visits),count(requests)])add(row,'td',value)
  }
 }
-function ranking(parent,title,items){
+function ranking(parent,title,items,limit=Infinity){
  const box=panel(parent,title)
  const rows=items.filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])
  if(!rows.length){add(box,'p','No activity yet.');return}
- for(const [name,value] of rows){
-  const row=add(box,'div')
+ let target=box
+ for(const [i,[name,value]] of rows.entries()){
+  if(i===limit){
+   target=add(box,'details')
+   add(target,'summary','All other locations ('+(rows.length-limit)+')')
+  }
+  const row=add(target,'div')
   row.className='rank'
   add(row,'span',name)
   add(row,'b',count(value))
@@ -306,9 +311,10 @@ function draw({totals,trend,queue,audience}){
   const mapped=devices.reduce((n,d)=>n+d.visits,0)
   const area=add(analytics,'div')
   area.className='columns'
-  ranking(area,'Approximate location',areas)
+  ranking(area,'Visits by city and state',areas,8)
   const sample=panel(area,'Coverage')
-  add(sample,'p',count(mapped)+' of '+count(visits)+' visits have device and area data. Space Coast is estimated from nearby Florida cities. Network routing can change the result.')
+  add(sample,'p',count(mapped)+' of '+count(visits)+' visits have device data.')
+  add(sample,'p',count(audience.located||0)+' visits have a U.S. city estimate. Mobile networks and VPNs can show a different city.')
   add(sample,'p','Return insights cover '+count(tracked)+' eligible visits. The lookback is 270 days. Separate tabs, cleared storage and browser privacy settings can affect estimates.')
   const stats=metrics(analytics)
   number(stats,'Estimated browsers',unique)

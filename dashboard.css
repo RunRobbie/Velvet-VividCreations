@@ -27,6 +27,7 @@
 .panel :is(td,th){padding:7px 0;border-bottom:1px solid #f5cba32f}
 .panel :is(td,th):first-child{text-align:left}
 .rank{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin-top:14px;font-size:15px}
+.rank span{overflow-wrap:anywhere}
 .rank b{color:#ffda9f}
 .rank meter{grid-column:1/-1;width:100%;height:8px;border:none;background:#513239;border-radius:6px}
 .rank meter::-webkit-meter-bar{background:#513239;border:none;height:8px}
