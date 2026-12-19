@@ -43,3 +43,17 @@
  .desk .panel button{padding:10px}
 }
 @media(max-width:360px){.desk main{width:94%}.desk [role=tab]{font-size:12px}.desk header span{font-size:10px}}
+#studioTraffic{margin-block:18px;font-size:14px;color:#dbc6be}
+#studioTraffic p{margin:8px 0}
+#excludeState{color:#ffe2ad}
+.desk #excludeBrowser[aria-pressed=true]{background:#391b26;color:#ffdfae}
+.compare-visits table{table-layout:fixed;font-variant-numeric:tabular-nums}
+.compare-visits th:first-child{width:24%}
+.compare-visits :is(th,td){vertical-align:middle}
+@media(max-width:520px){
+ .desk .compare-visits{padding:12px 9px}
+ .compare-visits table{font-size:clamp(11px,3vw,14px)}
+ .compare-visits th:first-child{width:23%}
+ .compare-visits th:nth-child(2){width:14%}
+ .metrics b{font-size:clamp(25px,6vw,32px)}
+}

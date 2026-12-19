@@ -1,3 +1,4 @@
+import {audience} from './audience.js'
 // Aggregate counters only. No event log, identifiers, raw referrers or form values.
 const eastern = new Intl.DateTimeFormat('en-CA',{
  timeZone:'America/New_York', year:'numeric',month:'2-digit',day:'2-digit'
@@ -37,6 +38,7 @@ export async function report(db,days){
  const index=new Map(trend.map(row=>[row.day,row]))
  const totals={}
  for(const {day,metric,hits} of daily){
+  if(metric.startsWith('back:'))continue
   totals[metric]=(totals[metric]||0)+hits
   if(metric.startsWith('source:'))index.get(day).visits+=hits
  }
@@ -44,5 +46,5 @@ export async function report(db,days){
   const entry=index.get(dayKey(new Date(row.created)))
   if(entry)entry.requests++
  }
- return {trend,totals,queue:Object.fromEntries(queue.map(r=>[r.status,r.total]))}
+ return {trend,totals,audience:audience(daily,dates[0],dates.at(-1)),queue:Object.fromEntries(queue.map(r=>[r.status,r.total]))}
 }

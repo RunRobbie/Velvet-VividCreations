@@ -26,7 +26,7 @@ export async function onRequest({request:r,env}){
 <meta name="robots" content="noindex"><link rel="manifest" href="/inbox.webmanifest">
 <link rel="icon" href="/inbox-icon.svg"><title>Dashboard · Velvet &amp; Vivid</title>
 <link rel="stylesheet" href="/consult.css?v=launch1">
-<link rel="stylesheet" href="/dashboard.css?v=1"></head>
+<link rel="stylesheet" href="/dashboard.css?v=audience1"></head>
 <body class="desk"><main>
 <header><span>Velvet &amp; Vivid Creations</span><a href="/cdn-cgi/access/logout">Sign out</a></header>
 <h1>Studio dashboard</h1>
@@ -41,10 +41,14 @@ export async function onRequest({request:r,env}){
 <section id="requests"></section><button id="more" hidden>Load older requests</button></div>
 <div id="reportTools"><label>Period <select id="period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
 <button id="refresh">Refresh</button></div>
+<div class="panel" id="studioTraffic" hidden>
+<h2>Your visits</h2><p id="excludeState" role="status"></p>
+<button id="excludeBrowser">Exclude this browser</button>
+<p>Open this dashboard once in each browser you use for testing. Exclusion applies to future studio reports. Cloudflare’s separate traffic totals and actual consultation records are unaffected.</p></div>
 <p id="reportNotice" role="status"></p>
 <div role="tabpanel" id="overview" aria-labelledby="homeTab" tabindex="0"></div>
 <div role="tabpanel" id="analytics" aria-labelledby="statsTab" tabindex="0" hidden></div>
-</main><script src="/inbox.js?v=studio2"></script></body></html>
+</main><script src="/inbox.js?v=audience1"></script></body></html>
 `,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"}})
  if(path==='analytics'&&r.method==='GET'){
   const days=Number(url.searchParams.get('days')||7)

@@ -409,7 +409,7 @@ function page(id,arg){
  default:return ['Home','']
  }
 }
-// Session flags stay in this tab. Send only fixed categories, never URLs or client data.
+// Only fixed categories and bounded day gaps. No visitor keys, URLs or client details.
 const activity=(()=>{
  let previous='',session={}
  const key='vv:activity'
@@ -432,14 +432,93 @@ const activity=(()=>{
   if(/(^|\.)(google|bing|duckduckgo)\.com$/.test(host))return 'search'
   return host===location.hostname?'direct':'other'
  }
+ const choiceKey='vv:visits',ignoreKey='vv:exclude'
+ const signals=()=>navigator.globalPrivacyControl||navigator.doNotTrack==='1'
+ function ignored(){
+  try{
+   const flag=document.cookie?.match(/(?:^|; *)vv_exclude=([01])(?:;|$)/)
+   if(flag)return flag[1]==='1'
+  }catch{}
+  try{return localStorage.getItem(ignoreKey)==='1'}catch{return false}
+ }
+ function preference(){
+  try{
+   const p=JSON.parse(localStorage.getItem(choiceKey))
+   if(p?.mode==='off'||p?.mode==='basic')return p
+   if(p?.mode==='allow'&&p.until>Date.now()&&Array.isArray(p.visits))return p
+   if(p)localStorage.removeItem(choiceKey)
+  }catch{}
+  return {}
+ }
+ function recordHistory(p,now,headers){
+  try{
+   const today=Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',month:'2-digit',year:'numeric',day:'2-digit'}).format(now))/86400000
+   if(!Number.isInteger(today))return
+   const ages=p.visits.map(day=>today-day)
+   if(ages.some(n=>!Number.isInteger(n)||n<0||n>90))return
+   p.visits=[today,...p.visits.slice(0,5)]
+   localStorage.setItem(choiceKey,JSON.stringify(p))
+   headers['X-VV-History']=ages.length?ages.join(','):'new'
+   session.kind=ages.length?'return':'new'
+   session.until=p.until
+  }catch{}
+ }
+ function options(){
+  const owner=ignored(),blocked=signals(),p=preference()
+  const dialog=document.createElement('dialog')
+  dialog.className='visit-options'
+  dialog.setAttribute('aria-labelledby','visit-title')
+  dialog.innerHTML='<h2 id="visit-title">Visit preferences</h2><p>Studio reports count activity, device type and approximate area. Optional return insights keep the last six visit dates in this browser for up to 90 days. Only day gaps and categories go to our counters. No IP address or visitor ID is saved in these reports.</p>'+
+   '<p>Switching off return insights clears those dates. Cloudflare also measures site performance separately.</p><p role="status"></p>'+
+   (owner||blocked?'':'<button value="allow">Allow return insights</button><button value="basic">Basic counts only</button><button value="off">Skip studio analytics</button>')+
+   '<button value="close">Close</button>'
+  const status=dialog.querySelector('[role=status]')
+  status.textContent=owner?'Excluded through the studio dashboard.':blocked?'Studio analytics are off because of your browser settings.':p.mode==='allow'?'Return insights are on.':p.mode==='off'?'Studio analytics are off.':'Basic counts only.'
+  dialog.onclick=e=>{
+   const mode=e.target.value
+   if(!mode)return
+   if(mode==='close'){dialog.close();return}
+   try{
+    if(p.mode!==mode){
+     localStorage.setItem(choiceKey,JSON.stringify(mode==='allow'?{mode,visits:[],until:Date.now()+90*86400000}:{mode}))
+     delete session.kind;delete session.until
+     if(mode==='off'){session={};sessionStorage.removeItem(key)}
+     else if(mode==='allow')hit('optin')
+     else sessionStorage.setItem(key,JSON.stringify(session))
+    }
+    document.querySelector('.visit-invite')?.remove()
+    dialog.close()
+   }catch{status.textContent='This browser could not save your choice. Check site storage settings.'}
+  }
+  dialog.onclose=()=>dialog.remove()
+  document.body.append(dialog)
+  dialog.showModal()
+ }
+ function invite(){
+  const article=document.querySelector('main article')
+  if(!article?.append||ignored()||signals()||preference().mode||document.querySelector('#intake'))return
+  const box=document.createElement('aside')
+  box.className='visit-invite'
+  box.innerHTML='Help us see how often guests return. <button type="button">Visit preferences</button>'
+  box.querySelector('button').onclick=options
+  article.append(box)
+ }
  function hit(event){
   try{
-   if(!location.hostname||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return
-   const now=Date.now(),events=[]
-   if(!session.last||now-session.last>=1800000||(channel&&channel!==session.source)){
+   if(!location.hostname||signals()||ignored())return
+   const p=preference()
+   if(p.mode==='off')return
+   const now=Date.now(),events=[],headers={'Content-Type':'application/json'}
+   const fresh=!session.last||now-session.last>=1800000||(channel&&channel!==session.source)
+   if(fresh){
     session={source:source()}
     events.push('source:'+session.source)
    }
+   if(p.mode==='allow'){
+    if(fresh||event==='optin')recordHistory(p,now,headers)
+    if(session.kind&&session.until===p.until)headers['X-VV-Kind']=session.kind
+   }
+   if(event==='optin'&&(fresh||headers['X-VV-History']!=='new'))event=''
    session.last=now
    if(event==='square'&&!session.square){events.push('squareVisit');session.square=true}
    if(event==='started'||event==='submitted'){
@@ -448,7 +527,7 @@ const activity=(()=>{
    }
    if(event)events.push(event)
    try{sessionStorage.setItem(key,JSON.stringify(session))}catch{}
-   if(events.length)fetch('/api/activity',{method:'POST',headers:{'Content-Type':'application/json'},
+   if(events.length)fetch('/api/activity',{method:'POST',headers,
     body:JSON.stringify(events),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
   }catch{} // Analytics must never interrupt a visit or a form.
  }
@@ -470,8 +549,15 @@ const activity=(()=>{
   if(id==='look'&&/^\d{1,2}$/.test(arg)&&looks[arg])event='look:'+looks[arg][0]
   hit(event)
  }
- return {hit,page}
+ return {hit,page,options,invite}
 })()
+if(typeof menu!=='undefined'&&menu.append){
+ const preferences=document.createElement('button')
+ preferences.className='nav visit-link'
+ preferences.textContent='Visit preferences'
+ preferences.onclick=activity.options
+ menu.append(preferences)
+}
 
 function activeRoute(){
  return location.hash.startsWith('#/')?location.hash:'#/'+(window.pageID||'')
@@ -530,7 +616,7 @@ function render(){
  document.querySelectorAll('.choices .active,.photo-filters .active').forEach(a=>a.setAttribute('aria-current','page'))
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(window.siteURLs?.[current]??'#/'+current)?'page':'false'))
 
- mountIntake();closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
+ mountIntake();activity.invite();closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
  window.vvMotion?.after();filmControl();if(id==='studio')shade(0)
 }
 function routeChange(){

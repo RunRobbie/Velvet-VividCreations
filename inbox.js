@@ -98,9 +98,47 @@ const byId=id=>document.getElementById(id)
 const tabs=[...document.querySelectorAll('[role=tab]')]
 const toolsBar=byId('reportTools'),period=byId('period'),reportNotice=byId('reportNotice')
 const overview=byId('overview'),analytics=byId('analytics')
+// The private dashboard HTML is served only after Cloudflare Access verification.
+function studioTraffic(){
+ const button=byId('excludeBrowser'),status=byId('excludeState')
+ if(!button||!status)return
+ const key='vv:exclude'
+ function read(){
+  const saved=document.cookie.match(/(?:^|; *)vv_exclude=([01])(?:;|$)/)
+  return saved?saved[1]:localStorage.getItem(key)
+ }
+ function set(value){
+  const domain=/^(www\.)?velvetandvividcreations\.com$/.test(location.hostname)?'; Domain=velvetandvividcreations.com':''
+  document.cookie='vv_exclude='+value+'; Max-Age=31536000; Path=/; Secure; SameSite=Lax'+domain
+  try{
+   localStorage.setItem(key,value)
+   sessionStorage.removeItem('vv:activity')
+   if(value==='1')localStorage.removeItem('vv:visits')
+  }catch{}
+  if(read()!==value)throw Error()
+ }
+ function show(){
+  const excluded=read()==='1'
+  button.setAttribute('aria-pressed',String(excluded))
+  button.textContent=excluded?'Include this browser':'Exclude this browser'
+  status.textContent=excluded?'This browser is excluded from studio analytics.':'This browser is included, subject to its privacy settings.'
+ }
+ function failed(){
+  button.disabled=true
+  status.textContent='Could not save the exclusion. Allow site storage, then reload the dashboard.'
+ }
+ try{
+  if(!['0','1'].includes(read()))set('1')
+  show()
+  button.onclick=()=>{try{set(read()==='1'?'0':'1');show()}catch{failed()}}
+  window.addEventListener('focus',show)
+ }catch{failed()}
+}
+studioTraffic()
 let requestSeq=0,initialized=false
 function showTab(tab){
  const target=tab.getAttribute('aria-controls')
+ byId('studioTraffic').hidden=target!=='analytics'
  for(const item of tabs){
   const active=item===tab
   item.setAttribute('aria-selected',String(active))
@@ -215,7 +253,7 @@ const labels={
  "service:7": "Consultation",
  "service:8": "Color Correction"
 }
-function draw({totals,trend,queue}){
+function draw({totals,trend,queue,audience}){
  const val=k=>totals[k]||0
  const sum=k=>trend.reduce((n,row)=>n+row[k],0)
  const visits=sum('visits'),requests=sum('requests')
@@ -245,6 +283,42 @@ function draw({totals,trend,queue}){
  number(rates,'Visits with a request',rate(val('submitted')))
  add(analytics,'p','Rates count the first Square click or successful submission per visit. Visits restart after 30 minutes of inactivity. Blocking and visits crossing midnight can affect rates.')
  chart(analytics,trend)
+ if(audience){
+  const {devices,areas,unique,returning,tracked,frequency,gaps,cohorts}=audience
+  const percent=(n,d)=>d&&n<=d?(100*n/d).toFixed(1)+'%':'—'
+  function compare(title,rows){
+   const box=panel(analytics,title)
+   const table=add(box,'table'),head=add(table,'tr')
+   const total=rows.reduce((n,x)=>n+x.visits,0)
+   for(const s of ['Group','Visits','Share','Square','Request'])add(head,'th',s)
+   for(const item of rows){
+    if(!item.visits&&item.label==='Unknown')continue
+    const r=add(table,'tr')
+    for(const s of [item.label,count(item.visits),percent(item.visits,total),percent(item.square,item.visits),percent(item.requests,item.visits)])add(r,'td',s)
+   }
+   add(box,'p','Share of measured visits and the percentage in each group that clicked through to Square or submitted a request.')
+   box.className='panel compare-visits'
+  }
+  compare('Device performance',devices)
+  const mapped=devices.reduce((n,d)=>n+d.visits,0)
+  const area=add(analytics,'div')
+  area.className='columns'
+  ranking(area,'Approximate location',areas)
+  const sample=panel(area,'Coverage')
+  add(sample,'p',count(mapped)+' of '+count(visits)+' visits have device and area data. Space Coast is estimated from nearby Florida cities. Network routing can change the result.')
+  add(sample,'p','Return insights cover '+count(tracked)+' opted-in visits. A new browser, cleared storage, separate tabs or the 90-day reset may change estimates.')
+  const stats=metrics(analytics)
+  number(stats,'Estimated browsers',unique)
+  number(stats,'First-time browsers',cohorts[0].visits)
+  number(stats,'Returning browsers',returning)
+  number(stats,'Visits per browser',unique?(tracked/unique).toFixed(2):'—')
+  add(analytics,'p','A browser can be both first-time and returning during this period. Only opted-in visits count below.')
+  compare('First and return visits',cohorts)
+  const groups=add(analytics,'div')
+  groups.className='columns'
+  ranking(groups,'Visits per browser',frequency)
+  ranking(groups,'Time since last visit',gaps)
+ }
  const columns=add(analytics,'div')
  columns.className='columns'
  function rank(title,map){ranking(columns,title,Object.entries(map).map(([key,name])=>[name,val(key)]))}
