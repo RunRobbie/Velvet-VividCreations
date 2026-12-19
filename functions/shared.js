@@ -1,4 +1,5 @@
 export const host = 'velvet-vividcreations.pages.dev'
+export const allowedHosts = new Set([host, 'velvetandvividcreations.com', 'www.velvetandvividcreations.com'])
 export const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'}
 export const json = (data,status=200)=>Response.json(data,{status,headers})
 export const fail = (message,status=400)=>json({message},status)

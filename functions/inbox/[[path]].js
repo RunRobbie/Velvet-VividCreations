@@ -1,4 +1,4 @@
-import {host,headers,init,fail,json} from '../shared.js'
+import {allowedHosts,headers,init,fail,json} from '../shared.js'
 const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
 const parse=s=>JSON.parse(new TextDecoder().decode(decode(s)))
 async function authorized(r,env){
@@ -17,7 +17,7 @@ async function authorized(r,env){
 }
 export async function onRequest({request:r,env}){
  const url=new URL(r.url)
- if(url.hostname!==host||!await authorized(r,env).catch(()=>false))return fail('Access denied',403)
+ if(!allowedHosts.has(url.hostname)||!await authorized(r,env).catch(()=>false))return fail('Access denied',403)
  const path=url.pathname.replace(/^\/inbox\/?/,'')
  if(!path&&r.method==='GET')return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Consultations · Velvet &amp; Vivid</title><link rel="stylesheet" href="/consult.css"><body class="desk"><main><header>Velvet &amp; Vivid Creations · Private <a href="/cdn-cgi/access/logout">Sign out</a></header><h1>Consultation inbox</h1><div id="filters"></div><p role="status"></p><section></section><button id="more" hidden>Load older requests</button></main><script src="/inbox.js"></script></body></html>`,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"}})
  if(path==='requests'&&r.method==='GET'){

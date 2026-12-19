@@ -1,4 +1,4 @@
-import {ready,host,fail,json,init} from '../shared.js'
+import {ready,allowedHosts,fail,json,init} from '../shared.js'
 
 const maxPhoto=4*1024*1024
 async function photo(file){
@@ -8,7 +8,8 @@ async function photo(file){
  return bytes
 }
 export async function onRequest({request:r,env}){
- if(!ready(env)||new URL(r.url).hostname!==host)return fail('Online requests are temporarily unavailable.',503)
+ const host=new URL(r.url).hostname
+ if(!ready(env)||!allowedHosts.has(host))return fail('Online requests are temporarily unavailable.',503)
  if(r.method==='GET')return json({key:env.TURNSTILE_SITE_KEY})
  if(r.method!=='POST')return fail('Method unavailable',405)
  if(r.headers.get('origin')!=='https://'+host)return fail('Invalid origin',403)
