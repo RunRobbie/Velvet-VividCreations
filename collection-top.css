@@ -1,0 +1,21 @@
+/* The video appears first in the markup. Keep that order even on short screens. */
+.spread.collection:has(>.window>video){
+ display:block;text-align:center;
+}
+.spread.collection>.window:has(>video){
+ order:-1;margin:6px auto 22px;
+ width:94%;max-width:350px;
+ height:min(54vw,clamp(158px,26dvh,245px));
+}
+.spread.collection:has(>.window>video) :is(small,h1,p){
+ text-align:center;margin-inline:auto;
+}
+.spread.collection:has(>.window>video) .action-row{justify-content:center}
+@media(min-width:751px){
+ .spread.collection>.window:has(>video){
+  max-width:min(480px,calc((100vw - var(--side)) * .34),52dvh);
+  height:clamp(190px,36dvh,430px);
+  border-radius:50% 50% 3px 3px / 52% 52% 3px 3px;
+  margin-bottom:30px;
+ }
+}
