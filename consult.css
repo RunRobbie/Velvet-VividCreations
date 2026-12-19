@@ -47,5 +47,7 @@
  #more-toggle[aria-expanded=false]+#menu-extra{display:none}
  #menu #menu-extra a.nav{display:flex}
 }
+.home-privacy{display:none}
+#intake .consent label{display:inline;margin:0;padding:0}
 #intake .form-privacy{text-decoration:none;white-space:nowrap}
 #intake .form-privacy:hover{color:white}

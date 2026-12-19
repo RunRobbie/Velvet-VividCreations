@@ -23,8 +23,8 @@ function requestPage(arg){
  <h2>Your photos</h2>
  <p>Show your hair from roots to ends in natural light, without a filter. JPEG, PNG or WebP, up to 15 MB each.</p>
  <div class="pair">${['current','inspiration'].map((key,j)=>`<label>${j?'Inspiration · Optional, strongly recommended':'Your hair today · Required'}<input type="file" accept="image/jpeg,image/png,image/webp" name="${key}" ${j?'':'required'}><img alt="" hidden></label>`).join('')}</div>
- <label><input type="checkbox" required name="consent" value="yes"> I agree to private storage of these photos and details for consultation and follow-up. They won’t be posted to the gallery.</label>
- <p>This request does not reserve an appointment. <a class="form-privacy" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Notice</a></p>
+ <p class="consent"><label><input type="checkbox" required name="consent" value="yes"> I consent to the private storage of my photos and information for consultation purposes.</label> <a class="form-privacy" href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Notice</a></p>
+ <p>This request does not reserve an appointment.</p>
  <div id="check"></div><p role="status">Preparing verification…</p>
  <button class="btn primary" disabled>Send request</button></form>`
 }
