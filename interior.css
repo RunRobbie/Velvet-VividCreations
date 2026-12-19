@@ -11,8 +11,8 @@ article h2{font-size:clamp(29px,3vw,42px);color:#ffeaca}
 article small{font-size:12px;letter-spacing:.18em}
 article p{line-height:1.65}
 article .btn,.viewer .btn{letter-spacing:.075em;max-width:100%;padding:10px 18px;white-space:normal;text-wrap:balance}
-#dock .nav[href="#/book"]{background:linear-gradient(117deg,#fff0cb,#eeb878);color:#230f0e;font-weight:bold}
-#dock .nav[href="#/book"] svg{stroke:currentColor}
+#dock .nav:is([href="#/book"],[href="/book"]){background:linear-gradient(117deg,#fff0cb,#eeb878);color:#230f0e;font-weight:bold}
+#dock .nav:is([href="#/book"],[href="/book"]) svg{stroke:currentColor}
 #dock .wide{max-width:930px}
 #dock .wide span{max-width:none}
 #dock .wide .nav{font-size:12px;flex-direction:row;gap:10px}
@@ -25,7 +25,7 @@ article .btn,.viewer .btn{letter-spacing:.075em;max-width:100%;padding:10px 18px
  body:not(.home) header>a{display:block;width:94%;margin:0 auto 3vh}
  body:not(.home) header img{margin:0}
  body:not(.home) #menu{padding-inline:1vw}
- #menu a[href="#/care"],#menu a[href="#/concierge"]{display:none}
+ #menu a:is([href="#/care"],[href="/hair-care"]),#menu a:is([href="#/concierge"],[href="/find-my-color"]){display:none}
 }
 .action-row,.choices{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:18px auto}
 .action-row .btn,.choices .btn{margin:0}

@@ -15,7 +15,7 @@ const paths={
  style:'M3 3L16 16M21 3L8 16M8 18A3 3 0 1 1 2 18A3 3 0 1 1 8 18M22 18A3 3 0 1 1 16 18A3 3 0 1 1 22 18'
 }
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>'
-const link=(id,label,cls='btn')=>'<a class="'+cls+'" href="#/'+id+'">'+label+'</a>'
+const link=(id,label,cls='btn')=>'<a class="'+cls+'" href="'+(Object.hasOwn(window.siteURLs||{},id)?window.siteURLs[id]:("#/"+id))+'">'+label+'</a>'
 const nav=items=>items.map(([id,label,symbol])=>link(id,icon(symbol||id)+'<span>'+label+'</span>','nav')).join('')
 
 const primary=[['','Home','home'],['services','Services'],['gallery','Portfolio'],['book','Book'],['about','About'],['contact','Contact'],['new','New Guests','concierge']]
@@ -314,13 +314,13 @@ function contactPage(){
  const directions='https://maps.google.com/?q='+encodeURIComponent(salon.address)
  return titleBlock('Space Coast · Florida','Contact <em>Kaylee</em>')+
  `<div class="contact-grid"><section><h2>Get in touch</h2>
- <p>${salon.displayPhone}</p>${actions(message('Hi Kaylee! I have a question about a visit.','Text Kaylee',true),call(),instagram(),contact())}
+ <p>${salon.displayPhone}</p>${actions(intakeKey?requestLink(7):'',message('Hi Kaylee! I have a question about a visit.','Text Kaylee',true),call(),instagram(),contact())}
  <p class="note">For color questions, include your recent color history and a photo in daylight.</p></section>
  <section><h2>Visit the salon</h2><p>${esc(salon.address)}</p>
  ${actions(external(directions,'Get directions',true),link('new','First visit'))}
  <dl class="hours"><dt>Wednesday &amp; Friday</dt><dd>9 am – 5 pm</dd><dt>Sunday</dt><dd>9 am – 2 pm</dd><dt>Other days</dt><dd>Closed</dd></dl>
  <p class="note">Eastern time. Check Square for available appointments. Text ahead for parking or entrance details.</p></section></div>`+
- actions(gold('book','Book a visit'),link('policies','Appointment policies'))
+ actions(gold('book','Book a visit'),link('policies','Appointment policies'),link('privacy','Privacy & photos'))
 }
 const faq=(heading,copy,open=false)=>`<details${open?' open':''}><summary>${heading}</summary><p>${copy}</p></details>`
 function guests(policies){
@@ -335,7 +335,7 @@ function guests(policies){
  '<ol class="steps">'+steps.map(([label,copy,route,action])=>`<li><h2>${label}</h2><p>${copy}</p>${link(route,action,'inline-link')}</li>`).join('')+'</ol>')+
  '<section class="guidance">'+(policies?'':'<h2>Before your visit</h2>')+
  faq('Deposits & pricing','Confirm the quote and any deposit required before booking. Review the amount and payment terms on Square or ask Kaylee directly.',policies)+
- faq('Cancellations & rescheduling','Check your appointment confirmation for the terms that apply to your service. If your plans change, contact Kaylee promptly to discuss timing and any fees.')+
+ faq('Cancellations & rescheduling','Please reschedule or cancel at least one day before your appointment. Use your Square confirmation to make changes before the cutoff, or contact Kaylee for help.')+
  faq('Running late?','Call or text with your estimated arrival time so Kaylee can confirm what will fit into the remaining appointment.')+
  faq('What happens at my visit?','We’ll review your inspiration, routine and budget, then agree on the service, timing and price before we start. We’ll finish with home care and your next steps.')+
  '</section>'+actions(link('contact','Contact Kaylee'),policies?link('new','First visit'):link('policies','Appointment policies'))
@@ -407,6 +407,11 @@ function page(id,arg){
  case 'request':return ['Consultation',requestPage(arg)]
  case 'concierge':return ['Find my color',quiz()]
  case 'about':return ['Meet Kaylee',about()]
+ case 'privacy':return ['Privacy',titleBlock('Your information','Consultation <em>privacy</em>')+
+ `<section class="guidance"><h2>What you share</h2><p>We use your name, phone, email, hair history, goals and photos to review your request and contact you. If you submit from Find My Color, the form includes your quiz answers. You can take the quiz without sending a request.</p>
+ <h2>Who can see your photos?</h2><p>Kaylee and the site administrator can review requests in a sign-in protected inbox. We store request details and photos with Cloudflare and use Turnstile to check submissions for spam. Sending a request does not give us permission to post your photos in the gallery.</p>
+ <h2>How long do we keep requests?</h2><p>Requests stay in the inbox until manually deleted. To ask us to correct or delete yours, contact Kaylee using the phone number or email on your request. We may need to verify your identity first.</p>
+ <h2>Other services</h2><p>When you follow a booking link, Square processes appointment information. Deleting a consultation here does not cancel a booking or remove records held by Square.</p></section>`+actions(link('contact','Contact Kaylee'),external('https://www.cloudflare.com/privacypolicy/','Cloudflare privacy'),external('https://squareup.com/us/en/legal/general/privacy','Square privacy'))]
  case 'contact':return ['Contact Kaylee',contactPage()]
  case 'new':case 'policies':return [id==='new'?'New guests':'Appointment policies',guests(id==='policies')]
  case 'gifts':return ['Gift cards',titleBlock('Velvet &amp; Vivid Creations','Gift cards')+
@@ -416,8 +421,38 @@ function page(id,arg){
  default:return ['Home','']
  }
 }
+function activeRoute(){
+ return location.hash.startsWith('#/')?location.hash:'#/'+(window.pageID||'')
+}
+function changePage(id){
+ window.pageID=id
+ const [title,desc]=window.pageMeta[id]
+ const url='https://velvetandvividcreations.com'+window.siteURLs[id]
+ $('link[rel=canonical]').href=url
+ $('meta[property="og:url"]').content=url
+ $('meta[property="og:title"]').content=title+' | '+salon.name
+ $('meta[property="og:description"]').content=desc
+ $('meta[property="og:image"]').content='https://velvetandvividcreations.com/'+(id==='about'?'kaylee.webp':id==='vivid'?'VividStill.webp':id==='style'?'photos/20.webp':'VelvetStill.webp')
+ render()
+}
+if(window.pageMeta){
+ const routes=new Map(Object.entries(window.siteURLs).map(([id,url])=>[url,id]))
+ routes.set('/services','services')
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a')
+  if(!a||a.target||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!routes.has(a.getAttribute('href')))return
+  e.preventDefault()
+  $('dialog[open]')?.close()
+  history.pushState(null,'',a.pathname)
+  changePage(routes.get(a.pathname))
+ })
+ window.addEventListener('popstate',()=>{
+  const id=routes.get(location.pathname)
+  if(id!==undefined&&id!==window.pageID)changePage(id)
+ })
+}
 function render(){
- let [id,arg]=location.hash.replace(/^#\/?/,'').split('?')[0].split('/')
+ let [id,arg]=activeRoute().replace(/^#\/?/,'').split('?')[0].split('/')
  if(id==='portfolio')id='gallery'
  if(id==='edit')id='services'
  if(!['concierge','request','visit'].includes(id))answers=[]
@@ -427,25 +462,38 @@ function render(){
  document.body.dataset.theme=theme
  window.vvMotion?.before(id)
  document.body.classList.toggle('home',!body)
+ if(!window.siteURLs||location.hash.startsWith('#/')){
  document.title=title+' | '+salon.name
  $('meta[name=description]').content=title+' · Hair color and styling by Kaylee in '+salon.location+'.'
+ }else{
+ document.title=$('meta[property="og:title"]').content
+ $('meta[name=description]').content=$('meta[property="og:description"]').content
+ }
  main.innerHTML=body?'<article>'+body+'</article>':
 
  '<div class="room"><h1 class="sr">'+esc(salon.name)+'</h1>'+['velvet','vivid'].map(k=>link(k,'<span>The</span><em>'+names[k]+'</em><span>Collection</span><b>Explore  ›</b>','arch '+k)).join('')+'</div>'
 
  const current=({visit:'book',look:'gallery',policies:'new'})[id]||id
  document.querySelectorAll('.choices .active,.photo-filters .active').forEach(a=>a.setAttribute('aria-current','page'))
- document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#/'+current?'page':'false'))
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(window.siteURLs?.[current]??'#/'+current)?'page':'false'))
 
  mountIntake();closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
  window.vvMotion?.after();filmControl();if(id==='studio')shade(0)
 }
-window.onhashchange=render
-render()
+function routeChange(){
+ const legacy=location.hash.slice(2)
+ if(location.hash.startsWith('#/') && Object.hasOwn(window.siteURLs||{},legacy)){
+  location.replace(window.siteURLs[legacy]+location.search)
+  return
+ }
+ render()
+}
+window.onhashchange=routeChange
+routeChange()
 
 fetch('/api/consult').then(r=>r.ok?r.json():null).catch(()=>null).then(config=>{
  if(config?.key){
   intakeKey=config.key
-  if(/^#\/(request|concierge|visit|book|new|consultation)/.test(location.hash))render()
+  if(/^#\/(request|concierge|visit|book|new|contact|consultation)/.test(activeRoute()))render()
  }else if(location.hash.startsWith('#/request/'))location.replace('#/contact')
 })

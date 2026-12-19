@@ -1,3 +1,4 @@
+import {notify} from '../notifications.js'
 import {ready,allowedHosts,fail,json,init} from '../shared.js'
 
 const maxPhoto=4*1024*1024
@@ -5,9 +6,25 @@ async function photo(file){
  if(!(file instanceof File)||file.type!=='image/jpeg'||file.size>maxPhoto||file.size<100)return null
  const bytes=new Uint8Array(await file.arrayBuffer())
  if(bytes[0]!==255||bytes[1]!==216||bytes[2]!==255||bytes.at(-2)!==255||bytes.at(-1)!==217)return null
- return bytes
+ // The web form re-encodes both images at a maximum edge of 1920.
+ // Reject malformed marker lengths and oversized frames before storage.
+ let frame=false
+ for(let i=2;i<bytes.length-2;){
+  if(bytes[i++]!==255)return null
+  while(bytes[i]===255)i++
+  const marker=bytes[i++],size=bytes[i]*256+bytes[i+1]
+  if(!size||size<2||i+size>bytes.length-2)return null
+  if([192,193,194].includes(marker)){
+   const h=bytes[i+3]*256+bytes[i+4],w=bytes[i+5]*256+bytes[i+6]
+   if(frame||size<11||size!==8+3*bytes[i+7]||!h||!w||Math.max(w,h)>1920)return null
+   frame=true
+  }
+  if(marker===218)return frame&&size>=8&&size===6+2*bytes[i+2]&&i+size<bytes.length-2?bytes:null
+  i+=size
+ }
+ return null
 }
-export async function onRequest({request:r,env}){
+export async function onRequest({request:r,env,waitUntil}){
  const host=new URL(r.url).hostname
  if(!ready(env)||!allowedHosts.has(host))return fail('Online requests are temporarily unavailable.',503)
  if(r.method==='GET')return json({key:env.TURNSTILE_SITE_KEY})
@@ -41,9 +58,13 @@ export async function onRequest({request:r,env}){
    keys.push(key)
   }
   await env.DB.prepare('INSERT INTO consultations(id,created,details,inspiration) VALUES(?,?,?,?)').bind(id,new Date().toISOString(),JSON.stringify(details),Number(!!extra)).run()
-  return json({ok:true},201)
  }catch{
   if(keys.length)await env.CLIENT_PHOTOS.delete(keys).catch(()=>{})
   return fail('Unable to save your request. Please try again.',503)
  }
+ // Once D1 has committed, notification failure must never roll back stored photos.
+ try{
+  if(waitUntil)waitUntil(notify(env,details.email).catch(()=>console.warn("Notification processing failed")))
+ }catch{console.warn("Notification scheduling failed")}
+ return json({ok:true},201)
 }
