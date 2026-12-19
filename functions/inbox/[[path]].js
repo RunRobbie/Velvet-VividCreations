@@ -9,7 +9,8 @@ async function authorized(r,env){
  const [head,body,sig]=parts, {kid,alg}=parse(head),claims=parse(body)
  const issuer='https://'+env.ACCESS_TEAM+'.cloudflareaccess.com', now=Date.now()/1000
  if(alg!=='RS256'||claims.iss!==issuer||!Array.isArray(claims.aud)||!claims.aud.includes(env.ACCESS_AUD)||
- !(claims.exp>now)||claims.nbf>now||claims.email?.toLowerCase()!==env.INBOX_EMAIL.toLowerCase())return false
+ !(claims.exp>now)||claims.nbf>now||!claims.email||
+ ![env.INBOX_EMAIL,env.INBOX_EMAIL_2].some(email=>email && email.trim().toLowerCase()===claims.email.toLowerCase()))return false
  const {keys}=await fetch(issuer+'/cdn-cgi/access/certs',{cf:{cacheTtl:300,cacheEverything:true}}).then(x=>x.json())
  const key=await crypto.subtle.importKey('jwk',keys.find(k=>k.kid===kid),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify'])
  return crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(sig),new TextEncoder().encode(head+'.'+body))
