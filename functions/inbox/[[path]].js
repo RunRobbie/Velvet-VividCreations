@@ -39,7 +39,7 @@ export async function onRequest({request:r,env}){
 <form id="lookup"><label>Search requests<input type="search" maxlength="120" placeholder="Name, phone or email" autocomplete="off"></label><button>Search</button><button type="reset">Clear</button></form>
 <div id="filters" role="group" aria-label="Filter by status"></div><p id="requestsNotice" role="status"></p>
 <section id="requests"></section><button id="more" hidden>Load older requests</button></div>
-<div id="reportTools"><label>Period <select id="period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
+<div id="reportTools"><label>Period <select id="period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="270">Last 270 days</option></select></label>
 <button id="refresh">Refresh</button></div>
 <div class="panel" id="studioTraffic" hidden>
 <h2>Your visits</h2><p id="excludeState" role="status"></p>
@@ -48,11 +48,11 @@ export async function onRequest({request:r,env}){
 <p id="reportNotice" role="status"></p>
 <div role="tabpanel" id="overview" aria-labelledby="homeTab" tabindex="0"></div>
 <div role="tabpanel" id="analytics" aria-labelledby="statsTab" tabindex="0" hidden></div>
-</main><script src="/inbox.js?v=audience1"></script></body></html>
+</main><script src="/inbox.js?v=returns270"></script></body></html>
 `,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"}})
  if(path==='analytics'&&r.method==='GET'){
   const days=Number(url.searchParams.get('days')||7)
-  if(![1,7,30,90].includes(days))return fail('Invalid period')
+  if(![1,7,30,90,270].includes(days))return fail('Invalid period')
   try{
    await init(env.DB)
    return json(await report(env.DB,days))

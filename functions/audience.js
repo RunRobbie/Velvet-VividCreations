@@ -24,6 +24,6 @@ export function audience(rows,start,end){
  return {tracked,unique,returning,cohorts,
   devices:['Mobile','Desktop','Tablet','Unknown'].map(name=>group('device:'+name.toLowerCase(),name)),
   frequency:['1 visit','2–3 visits','4–5 visits','6+ visits'].map((label,i)=>[label,Math.max(0,atLeast[i]-(atLeast[i+1]||0))]),
-  gaps:series([['0','Same day'],['1','Next day'],['7','2–7 days'],['30','8–30 days'],['90','31–90 days']],'gap:'),
+  gaps:series([['0','Same day'],['1','Next day'],['7','2–7 days'],['30','8–30 days'],['90','31–90 days'],['180','91–180 days'],['270','181–270 days']],'gap:'),
   areas:series([['local','Space Coast area'],['fl','Other Florida'],['us','Other US'],['world','Outside US'],['unknown','Unknown']],'area:')}
 }

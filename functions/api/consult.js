@@ -27,7 +27,8 @@ async function photo(file){
 export async function onRequest({request:r,env,waitUntil}){
  const host=new URL(r.url).hostname
  if(!ready(env)||!allowedHosts.has(host))return fail('Online requests are temporarily unavailable.',503)
- if(r.method==='GET')return json({key:env.TURNSTILE_SITE_KEY})
+ if(r.method==='GET')return json({key:env.TURNSTILE_SITE_KEY,
+  returns:r.cf?.country==='US'&&r.headers.get('Sec-GPC')!=='1'&&r.headers.get('DNT')!=='1'&&env.ANALYTICS_DISABLED!=='true'})
  if(r.method!=='POST')return fail('Method unavailable',405)
  if(r.headers.get('origin')!=='https://'+host)return fail('Invalid origin',403)
  const length=Number(r.headers.get('content-length'))

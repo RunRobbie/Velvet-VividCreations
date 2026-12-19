@@ -434,6 +434,20 @@ const activity=(()=>{
  }
  const choiceKey='vv:visits',ignoreKey='vv:exclude'
  const signals=()=>navigator.globalPrivacyControl||navigator.doNotTrack==='1'
+ let eligible=false,pending=null
+ // Reuse the no-store site configuration. Without a positive response, use basic totals only.
+ function configure(config){
+  pending=[]
+  const finish=allow=>{
+   if(!pending)return
+   eligible=allow
+   const queued=pending
+   pending=null
+   for(const event of queued)hit(event)
+  }
+  const timer=setTimeout(()=>finish(false),2500)
+  config.then(c=>{clearTimeout(timer);finish(c?.returns===true)},()=>finish(false))
+ }
  function ignored(){
   try{
    const flag=document.cookie?.match(/(?:^|; *)vv_exclude=([01])(?:;|$)/)
@@ -442,21 +456,24 @@ const activity=(()=>{
   try{return localStorage.getItem(ignoreKey)==='1'}catch{return false}
  }
  function preference(){
+  try{if(/(?:^|; *)vv_optout=1(?:;|$)/.test(document.cookie))return {mode:'off'}}catch{}
   try{
    const p=JSON.parse(localStorage.getItem(choiceKey))
-   if(p?.mode==='off'||p?.mode==='basic')return p
+   if(p?.mode==='off'||p?.mode==='basic')return {mode:p.mode}
+   if(p?.mode==='auto'&&Array.isArray(p.visits))return p
+   // The old consent covered at most 90 days. Do not extend those dates.
    if(p?.mode==='allow'&&p.until>Date.now()&&Array.isArray(p.visits))return p
    if(p)localStorage.removeItem(choiceKey)
   }catch{}
-  return {}
+  return {mode:'auto',visits:[]}
  }
  function recordHistory(p,now,headers){
   try{
    const today=Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',month:'2-digit',year:'numeric',day:'2-digit'}).format(now))/86400000
    if(!Number.isInteger(today))return
-   const ages=p.visits.map(day=>today-day)
-   if(ages.some(n=>!Number.isInteger(n)||n<0||n>90))return
-   p.visits=[today,...p.visits.slice(0,5)]
+   const prior=p.visits.filter(day=>Number.isInteger(day)&&day<=today&&today-day<=270).sort((a,b)=>b-a).slice(0,6)
+   const ages=prior.map(day=>today-day)
+   p.visits=[today,...prior.slice(0,5)]
    localStorage.setItem(choiceKey,JSON.stringify(p))
    headers['X-VV-History']=ages.length?ages.join(','):'new'
    session.kind=ages.length?'return':'new'
@@ -468,44 +485,39 @@ const activity=(()=>{
   const dialog=document.createElement('dialog')
   dialog.className='visit-options'
   dialog.setAttribute('aria-labelledby','visit-title')
-  dialog.innerHTML='<h2 id="visit-title">Visit preferences</h2><p>Studio reports count activity, device type and approximate area. Optional return insights keep the last six visit dates in this browser for up to 90 days. Only day gaps and categories go to our counters. No IP address or visitor ID is saved in these reports.</p>'+
-   '<p>Switching off return insights clears those dates. Cloudflare also measures site performance separately.</p><p role="status"></p>'+
-   (owner||blocked?'':'<button value="allow">Allow return insights</button><button value="basic">Basic counts only</button><button value="off">Skip studio analytics</button>')+
+  dialog.innerHTML='<h2 id="visit-title">Privacy</h2><p>Studio reports count visits, device type, approximate area and actions like booking clicks. For eligible U.S. visits, this browser remembers up to six visit dates. We use only dates from the last 270 days and discard older dates on your next measured visit.</p>'+
+   '<p>Our counters receive day gaps and categories. We don’t save IP addresses or visitor IDs in studio reports. Opting out clears these dates and stops future studio analytics here. Cloudflare measures site performance separately.</p><p role="status"></p>'+
+   (owner||blocked?'':p.mode==='off'?'<button value="auto">Turn studio analytics back on</button>':'<button value="off">Opt out of studio analytics</button>')+
    '<button value="close">Close</button>'
   const status=dialog.querySelector('[role=status]')
-  status.textContent=owner?'Excluded through the studio dashboard.':blocked?'Studio analytics are off because of your browser settings.':p.mode==='allow'?'Return insights are on.':p.mode==='off'?'Studio analytics are off.':'Basic counts only.'
+  status.textContent=owner?'Excluded through the studio dashboard.':blocked?'Studio analytics are off because of your browser settings.':p.mode==='off'?'Studio analytics are off.':p.mode==='basic'||!eligible?'Basic counts only.':'Studio analytics are on.'
   dialog.onclick=e=>{
    const mode=e.target.value
-   if(!mode)return
    if(mode==='close'){dialog.close();return}
+   if(!['off','auto'].includes(mode)||owner||blocked)return
+   session={}
+   try{sessionStorage.removeItem(key)}catch{}
    try{
-    if(p.mode!==mode){
-     localStorage.setItem(choiceKey,JSON.stringify(mode==='allow'?{mode,visits:[],until:Date.now()+90*86400000}:{mode}))
-     delete session.kind;delete session.until
-     if(mode==='off'){session={};sessionStorage.removeItem(key)}
-     else if(mode==='allow')hit('optin')
-     else sessionStorage.setItem(key,JSON.stringify(session))
-    }
-    document.querySelector('.visit-invite')?.remove()
-    dialog.close()
-   }catch{status.textContent='This browser could not save your choice. Check site storage settings.'}
+    const domain=/^(www\\.)?velvetandvividcreations\\.com$/.test(location.hostname)?'; Domain=velvetandvividcreations.com':''
+    document.cookie='vv_optout='+(mode==='off'?'1':'0')+'; Max-Age='+(mode==='off'?31536000:0)+'; Path=/; Secure; SameSite=Lax'+domain
+   }catch{}
+   try{
+    if(mode==='off')localStorage.setItem(choiceKey,JSON.stringify({mode}))
+    else localStorage.removeItem(choiceKey)
+   }catch{}
+   if(preference().mode!==mode){status.textContent='This browser could not save your choice. Check site storage settings.';return}
+   status.textContent=mode==='off'?'Studio analytics are off.':'Studio analytics will resume on your next visit.'
+   e.target.hidden=true
+   dialog.querySelector('[value="close"]').focus()
   }
   dialog.onclose=()=>dialog.remove()
   document.body.append(dialog)
   dialog.showModal()
  }
- function invite(){
-  const article=document.querySelector('main article')
-  if(!article?.append||ignored()||signals()||preference().mode||document.querySelector('#intake'))return
-  const box=document.createElement('aside')
-  box.className='visit-invite'
-  box.innerHTML='Help us see how often guests return. <button type="button">Visit preferences</button>'
-  box.querySelector('button').onclick=options
-  article.append(box)
- }
  function hit(event){
   try{
    if(!location.hostname||signals()||ignored())return
+   if(pending){if(pending.length<32)pending.push(event);return}
    const p=preference()
    if(p.mode==='off')return
    const now=Date.now(),events=[],headers={'Content-Type':'application/json'}
@@ -514,11 +526,10 @@ const activity=(()=>{
     session={source:source()}
     events.push('source:'+session.source)
    }
-   if(p.mode==='allow'){
-    if(fresh||event==='optin')recordHistory(p,now,headers)
+   if(eligible&&p.mode!=='basic'){
+    if(fresh)recordHistory(p,now,headers)
     if(session.kind&&session.until===p.until)headers['X-VV-Kind']=session.kind
    }
-   if(event==='optin'&&(fresh||headers['X-VV-History']!=='new'))event=''
    session.last=now
    if(event==='square'&&!session.square){events.push('squareVisit');session.square=true}
    if(event==='started'||event==='submitted'){
@@ -549,12 +560,14 @@ const activity=(()=>{
   if(id==='look'&&/^\d{1,2}$/.test(arg)&&looks[arg])event='look:'+looks[arg][0]
   hit(event)
  }
- return {hit,page,options,invite}
+ return {hit,page,options,configure}
 })()
 if(typeof menu!=='undefined'&&menu.append){
  const preferences=document.createElement('button')
- preferences.className='nav visit-link'
- preferences.textContent='Visit preferences'
+ preferences.className='visit-link'
+ preferences.type='button'
+ preferences.setAttribute('aria-haspopup','dialog')
+ preferences.textContent='Privacy'
  preferences.onclick=activity.options
  menu.append(preferences)
 }
@@ -616,7 +629,7 @@ function render(){
  document.querySelectorAll('.choices .active,.photo-filters .active').forEach(a=>a.setAttribute('aria-current','page'))
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(window.siteURLs?.[current]??'#/'+current)?'page':'false'))
 
- mountIntake();activity.invite();closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
+ mountIntake();closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
  window.vvMotion?.after();filmControl();if(id==='studio')shade(0)
 }
 function routeChange(){
@@ -628,9 +641,11 @@ function routeChange(){
  render()
 }
 window.onhashchange=routeChange
+const siteConfig=fetch('/api/consult',{referrerPolicy:'no-referrer',credentials:'omit'}).then(r=>r.ok?r.json():null).catch(()=>null)
+activity.configure(siteConfig)
 routeChange()
 
-fetch('/api/consult').then(r=>r.ok?r.json():null).catch(()=>null).then(config=>{
+siteConfig.then(config=>{
  if(config?.key){
   intakeKey=config.key
   if(/^#\/(request|concierge|visit|book|new|contact|consultation)/.test(activeRoute()))render()

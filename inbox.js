@@ -113,7 +113,10 @@ function studioTraffic(){
   try{
    localStorage.setItem(key,value)
    sessionStorage.removeItem('vv:activity')
-   if(value==='1')localStorage.removeItem('vv:visits')
+   if(value==='1'){
+    const saved=JSON.parse(localStorage.getItem('vv:visits'))
+    if(saved?.visits)localStorage.removeItem('vv:visits')
+   }
   }catch{}
   if(read()!==value)throw Error()
  }
@@ -306,13 +309,13 @@ function draw({totals,trend,queue,audience}){
   ranking(area,'Approximate location',areas)
   const sample=panel(area,'Coverage')
   add(sample,'p',count(mapped)+' of '+count(visits)+' visits have device and area data. Space Coast is estimated from nearby Florida cities. Network routing can change the result.')
-  add(sample,'p','Return insights cover '+count(tracked)+' opted-in visits. A new browser, cleared storage, separate tabs or the 90-day reset may change estimates.')
+  add(sample,'p','Return insights cover '+count(tracked)+' eligible visits. The lookback is 270 days. Separate tabs, cleared storage and browser privacy settings can affect estimates.')
   const stats=metrics(analytics)
   number(stats,'Estimated browsers',unique)
   number(stats,'First-time browsers',cohorts[0].visits)
   number(stats,'Returning browsers',returning)
   number(stats,'Visits per browser',unique?(tracked/unique).toFixed(2):'—')
-  add(analytics,'p','A browser can be both first-time and returning during this period. Only opted-in visits count below.')
+  add(analytics,'p','A browser can be both first-time and returning during this period. Only visits with return data count below.')
   compare('First and return visits',cohorts)
   const groups=add(analytics,'div')
   groups.className='columns'
