@@ -1,0 +1,31 @@
+.contact-grid{grid-template-columns:minmax(0,1fr);max-width:580px;text-align:center}
+.contact-grid .action-row{justify-content:center}
+
+/* Keep both lines of the wordmark opaque. Blend only the upper corners. */
+header img{
+ -webkit-mask-image:radial-gradient(ellipse 65% 126% at 50% 100%,#000 90%,transparent 100%);
+ mask-image:radial-gradient(ellipse 65% 126% at 50% 100%,#000 90%,transparent 100%);
+}
+
+/* Keep sharing in the footer outside the photo frame. */
+.viewer .actions .action-row{
+ display:grid;width:100%;max-width:none;grid-template-columns:1fr auto 1fr;
+ align-items:center;gap:8px;
+}
+.viewer .action-row .primary{grid-column:2}
+.viewer .action-row button[data-share]{
+ position:static;grid-column:3;justify-self:end;width:auto;height:auto;
+ min-width:0;min-height:48px;border-radius:28px;padding:10px 16px;
+ font:600 13px/1.2 sans-serif;letter-spacing:.05em;
+ background:#541d32;color:#fff1da;border:1px solid #d2aa79;
+}
+.viewer .action-row button[data-share]:hover{background:#74304a}
+@media(max-width:540px){
+ .viewer .actions .action-row{grid-template-columns:minmax(0,1fr) auto}
+ .viewer .action-row .primary{grid-column:1;justify-self:start;min-width:0}
+ .viewer .action-row button[data-share]{grid-column:2;padding-inline:12px}
+}
+@media(min-width:751px){
+ .spread.bio{grid-template-columns:47% 48%;gap:5%}
+ .spread.bio .window:has(.salon-photo){max-width:480px;height:auto;aspect-ratio:3/4}
+}
