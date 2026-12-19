@@ -493,12 +493,12 @@ const activity=(()=>{
   const dialog=document.createElement('dialog')
   dialog.className='visit-options'
   dialog.setAttribute('aria-labelledby','visit-title')
-  dialog.innerHTML='<h2 id="visit-title">Privacy</h2><p>We track site performance and how visitors use the site to improve browsing and booking.</p>'+
+  dialog.innerHTML='<h2 id="visit-title">Privacy Notice</h2><p>We track site performance and how visitors use the site to improve browsing and booking.</p>'+
    '<p role="status"></p>'+
    (owner||blocked?'':p.mode==='off'?'<button value="auto">Turn studio analytics back on</button>':'<button value="off">Opt out of studio analytics</button>')+
    '<button value="close">Close</button>'
   const status=dialog.querySelector('[role=status]')
-  status.textContent=owner?'Excluded through the studio dashboard.':blocked?'Studio analytics are off because of your browser settings.':p.mode==='off'?'Studio analytics are off.':p.mode==='basic'||!eligible?'Basic counts only.':'Studio analytics are on.'
+  status.textContent=owner?'Exclude through the studio dashboard.':blocked?'Studio analytics are off because of your browser settings.':p.mode==='off'?'Studio analytics are off.':p.mode==='basic'||!eligible?'Basic counts only.':'Studio analytics are on.'
   dialog.onclick=e=>{
    const mode=e.target.value
    if(mode==='close'){dialog.close();return}
@@ -575,7 +575,7 @@ if(typeof menu!=='undefined'&&menu.append){
  preferences.className='visit-link'
  preferences.type='button'
  preferences.setAttribute('aria-haspopup','dialog')
- preferences.textContent='Privacy'
+ preferences.textContent='Privacy Notice'
  preferences.onclick=activity.options
  $('#menu-extra').append(preferences)
 }
