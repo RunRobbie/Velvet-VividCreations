@@ -248,7 +248,7 @@ function draw({totals,trend,queue}){
  const columns=add(analytics,'div')
  columns.className='columns'
  function rank(title,map){ranking(columns,title,Object.entries(map).map(([key,name])=>[name,val(key)]))}
- rank('Visit sources',{'source:instagram':'Instagram','source:qr':'QR link','source:nfc':'NFC link','source:search':'Search','source:other':'Other referrals','source:direct':'Direct or unknown'})
+ rank('Visit sources',{'source:instagram':'Instagram','source:facebook':'Facebook','source:qr':'QR link','source:nfc':'NFC link','source:search':'Search','source:other':'Other referrals','source:direct':'Direct or unknown'})
  rank('Page views',{velvet:'Velvet',vivid:'Vivid',gallery:'Portfolio',book:'Book',concierge:'Find my color'})
  for(const [prefix,title] of [['service:','Service detail views'],['look:','Portfolio photo views']]){
   rank(title,Object.fromEntries(Object.entries(labels).filter(([key])=>key.startsWith(prefix))))
@@ -258,7 +258,7 @@ function draw({totals,trend,queue}){
  number(details,'Visits starting a form',val('started'))
  number(details,'Visits submitting',val('submitted'))
  number(details,'Requests received',requests)
- add(analytics,'p','Compare starts and submissions to estimate drop-off. Requests received include only records still in the inbox. QR and NFC counts require separately tagged links.')
+ add(analytics,'p','Compare starts and submissions to estimate drop-off. Requests received include only records still in the inbox. Use /ig for Instagram, /fb for Facebook, /qr for printed QR codes and /nfc for tap cards. Each link tracks visits, not individual taps or scans.')
 }
 async function refreshReport(){
  const seq=++requestSeq

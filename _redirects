@@ -1,0 +1,9 @@
+# Serve the homepage for campaign links and normalize trailing slashes.
+/ig/  /ig  302
+/qr/  /qr  302
+/nfc/ /nfc 302
+/fb/  /fb  302
+/ig   /    200
+/qr   /    200
+/nfc  /    200
+/fb   /    200

@@ -414,11 +414,20 @@ const activity=(()=>{
  let previous='',session={}
  const key='vv:activity'
  try{session=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
+ // Keep the short link's attribution even when Instagram strips the referrer.
+ // Replace this history entry so refreshes, shares and Back use the homepage.
+ const channels=new Map([['/ig','instagram'],['/qr','qr'],['/nfc','nfc'],['/fb','facebook']])
+ const channel=channels.get(location.pathname)
+ if(channel){
+  try{history.replaceState(history.state,'','/')}catch{}
+ }
  function source(){
+  if(channel)return channel
   const tag=new URL(location.href).searchParams.get('utm_source')?.toLowerCase()
-  if(['instagram','qr','nfc'].includes(tag))return tag
+  if(['instagram','qr','nfc','facebook'].includes(tag))return tag
   if(!document.referrer)return 'direct'
   const host=new URL(document.referrer).hostname
+  if(/(^|\.)facebook\.com$/.test(host))return 'facebook'
   if(/(^|\.)instagram\.com$/.test(host))return 'instagram'
   if(/(^|\.)(google|bing|duckduckgo)\.com$/.test(host))return 'search'
   return host===location.hostname?'direct':'other'
@@ -427,9 +436,9 @@ const activity=(()=>{
   try{
    if(!location.hostname||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return
    const now=Date.now(),events=[]
-   if(!session.last||now-session.last>=1800000){
-    session={}
-    events.push('source:'+source())
+   if(!session.last||now-session.last>=1800000||(channel&&channel!==session.source)){
+    session={source:source()}
+    events.push('source:'+session.source)
    }
    session.last=now
    if(event==='square'&&!session.square){events.push('squareVisit');session.square=true}

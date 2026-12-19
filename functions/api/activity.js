@@ -2,7 +2,7 @@ import {allowedHosts,fail,headers} from '../shared.js'
 import {increment} from '../insights.js'
 
 const metrics=new Set([
- 'source:instagram','source:qr','source:nfc','source:search','source:direct','source:other',
+ 'source:instagram','source:facebook','source:qr','source:nfc','source:search','source:direct','source:other',
  'velvet','vivid','gallery','concierge','book','square','share','started','submitted','squareVisit',
  ...Array.from({length:9},(_,i)=>'service:'+i),
  ...Array.from({length:28},(_,i)=>'look:'+(i+1)).filter(k=>k!=='look:13'&&k!=='look:15')

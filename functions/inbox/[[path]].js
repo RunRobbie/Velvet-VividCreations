@@ -44,7 +44,7 @@ export async function onRequest({request:r,env}){
 <p id="reportNotice" role="status"></p>
 <div role="tabpanel" id="overview" aria-labelledby="homeTab" tabindex="0"></div>
 <div role="tabpanel" id="analytics" aria-labelledby="statsTab" tabindex="0" hidden></div>
-</main><script src="/inbox.js?v=studio1"></script></body></html>
+</main><script src="/inbox.js?v=studio2"></script></body></html>
 `,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"}})
  if(path==='analytics'&&r.method==='GET'){
   const days=Number(url.searchParams.get('days')||7)
