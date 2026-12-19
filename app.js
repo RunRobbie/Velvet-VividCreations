@@ -82,7 +82,6 @@ const looks=[
 [26,"Orchid Waves","vivid","Magenta curls topped with a small bun"],
 [27,"Luminous Blonde","velvet","Long straight blonde hair with softly shaded roots"],
 [28,"Lavender Ribbons","vivid","Pale blonde with violet ribbons through the ends"],
-[29,'Honey Ribbons','velvet','Fine honey blonde highlights through a deeper base']
 ]
 const photoImage=(n,alt='',lazy=false)=>'<img class="salon-photo" src="photos/'+String(n).padStart(2,'0')+'.webp?v='+(n===26?'orchid1':'studio3')+'" alt="'+esc(alt)+'" '+(lazy?'loading="lazy"':'')+'>'
 function photo(n,...args){const img=photoImage(n,...args);return [1,8,12].includes(n)?'<span class="adjusted p'+n+'">'+img+'</span>':img}
@@ -116,7 +115,7 @@ function gallery(filter){
 // Gallery numbers stay stable even when a look appears in several categories.
 function suggested(n,f){
  if(f==='style'||byNumber(n)[2]==='style')return [1,8,10].includes(n)?5:6
- if([2,7,29].includes(n))return 0
+ if([2,7].includes(n))return 0
  if([5,9,28].includes(n))return 3
  return byNumber(n)[2]==='vivid'?4:1
 }
@@ -234,7 +233,7 @@ const textureCare=[
 ]
 
 // Service order matches config.js. Photo numbers refer to the portfolio.
-const examples=[[2,7,29],[17,22,21],[11,7,10],[28,5,9],[26,16,4],[1,8,10],[20,23,24],[17,16,20],[2,22,7]]
+const examples=[[2,7],[17,22,21],[11,7,10],[28,5,9],[26,16,4],[1,8,10],[20,23,24],[17,16,20],[2,22,7]]
 const upkeep=[
  'For soft dimension, talk through how much of your natural root you want to keep.',
  'A blended root leaves room for a softer grow-out. Bring a photo of how light you want the ends.',
@@ -251,10 +250,7 @@ const rate=i=>{
  const [,,,price,time]=list3[i]
  return [price?'From '+esc(price):time?'Price varies':'Personalized quote',time?esc(time):'Timing by consultation'].join(' · ')
 }
-const call=(label='Call Kaylee')=>`<a class="btn" href="tel:${salon.phone}">${label}</a>`
-const message=(text,label='Text Kaylee',primary=false)=>`<a class="btn${primary?' primary':''}" href="sms:${salon.phone}?body=${encodeURIComponent(text)}">${label}</a>`
 const instagram=()=>external(salon.instagram,'Instagram')
-const inquiry=(i,n)=>intakeKey?requestLink(i,n):message('Hi Kaylee! Could you confirm pricing, timing and availability for '+list3[i][1]+(n?' inspired by '+byNumber(n)[1]+' '+new URL('#/look/'+indexOfPhoto(n)+'/all',location.href).href:'?'),n?'Text Kaylee this look':'Request a quote',!schedule(i))
 function catalog(g,booking){
  const items=list3.map(([group,title,description],i)=>{
   if(group!==g)return ''
@@ -266,7 +262,7 @@ function catalog(g,booking){
  const lead=booking?'Select a service to see availability or request a personalized quote.':services[g]
  return titleBlock(booking?'Appointments':'Velvet &amp; Vivid Creations',booking?'Book a <em>visit</em>':'The service <em>menu</em>')+
  choices(booking?'book':'services',g)+`<p class="intro">${lead}</p>`+
- (booking?'<div class="booking-list">'+list+'</div>':'<div class="board"><div class="portrait">'+pageImage({velvet:17,vivid:4,style:20,consultation:9}[g])+'</div>'+list+'</div>')+
+ (booking||g==='consultation'?'<div class="booking-list">'+list+'</div>':'<div class="board"><div class="portrait">'+pageImage({velvet:17,vivid:4,style:20}[g])+'</div>'+list+'</div>')+
  actions(booking?external(square(salon.booking),'All Square appointments'):gold('book/'+g,'Book a visit'),link('concierge','Find my color'),link('new','First visit'),link('care/'+g,'Care guide'),!booking&&g!=='consultation'?link(g,'Explore '+names[g]):'')
 }
 function visit(arg){
@@ -277,11 +273,11 @@ function visit(arg){
  const look=byNumber(n)
  const photoNum=look?n:examples[i][0]
  const book=url?external(url,'Book on Square',true):gold('visit/7','Book a consultation')
- const buttons=intakeKey?actions(inquiry(i,look?n:null),link("contact","Questions?")):url?actions(book,inquiry(i,look?n:null)):actions(inquiry(i,look?n:null),book)
+ const buttons=intakeKey?actions(requestLink(i,look?n:null),link('contact','Questions?')):actions(book,link('contact','Contact Kaylee'))
  return `<div class="spread selection${look?' chosen':''}"><div class="window">${pageImage(photoNum)}</div><div>
  ${titleBlock(look?'Inspired by '+esc(look[1]):names[g],esc(title))}
  <p class="metadata">${rate(i)}</p><p>${description} ${upkeep[i]}</p>
- ${buttons}<p class="note">${intakeKey?'Requests do not reserve an appointment.':url?'Confirm your time and price on Square.':'For an exact quote, text Kaylee or call '+call(salon.displayPhone)+'. A request does not reserve a time.'}</p>
+ ${buttons}<p class="note">${intakeKey?'Requests do not reserve an appointment.':url?'Confirm your time and price on Square.':'Choose a consultation to discuss pricing and timing.'}</p>
  ${actions(link('book/'+g,'Change service'),link('care/'+g,'Care guide'))}</div></div>`+
  featured(examples[i],g==='consultation'?'Inspiration for your visit':'Explore the finish',g==='style'?'style':'all')
 }
@@ -311,16 +307,12 @@ function about(){
  ${actions(gold('book','Book with me'),link('gallery','See my work'),link('contact','Get in touch'))}</div></div>`
 }
 function contactPage(){
- const directions='https://maps.google.com/?q='+encodeURIComponent(salon.address)
  return titleBlock('Space Coast · Florida','Contact <em>Kaylee</em>')+
  `<div class="contact-grid"><section><h2>Get in touch</h2>
- <p>${salon.displayPhone}</p>${actions(intakeKey?requestLink(7):'',message('Hi Kaylee! I have a question about a visit.','Text Kaylee',true),call(),instagram(),contact())}
+ ${actions(intakeKey?requestLink(7):link('consultation','Consultation details'),instagram(),contact())}
  <p class="note">For color questions, include your recent color history and a photo in daylight.</p></section>
- <section><h2>Visit the salon</h2><p>${esc(salon.address)}</p>
- ${actions(external(directions,'Get directions',true),link('new','First visit'))}
- <dl class="hours"><dt>Wednesday &amp; Friday</dt><dd>9 am – 5 pm</dd><dt>Sunday</dt><dd>9 am – 2 pm</dd><dt>Other days</dt><dd>Closed</dd></dl>
- <p class="note">Eastern time. Check Square for available appointments. Text ahead for parking or entrance details.</p></section></div>`+
- actions(gold('book','Book a visit'),link('policies','Appointment policies'),link('privacy','Privacy & photos'))
+</div>`+
+ actions(gold('book','Book a visit'),link('policies','Appointment policies'),link('new','First visit'))
 }
 const faq=(heading,copy,open=false)=>`<details${open?' open':''}><summary>${heading}</summary><p>${copy}</p></details>`
 function guests(policies){
@@ -328,7 +320,7 @@ function guests(policies){
  ['Discover','Pick a look you love and one you’d like to avoid.','gallery','Browse the portfolio'],
  ['Consult','Tell Kaylee about past color, box dye and lightening. Start here for a major change.','consultation','Plan a consultation'],
  ['Book','Choose your service and confirm the time, price and terms with Kaylee or in Square.','book','Choose a service'],
- ['Prepare','Bring your inspiration photos. For an event, bring any veil or hair accessories.','contact','Directions & hours']
+ ['Prepare','Bring your inspiration photos. For an event, bring any veil or hair accessories.','contact','Contact Kaylee']
  ]
  return titleBlock('New guests',policies?'Appointment <em>policies</em>':'Your <em>first visit</em>')+
  (policies?'':actions(intakeKey?requestLink(7):external(schedule(7),'Book a consultation',true),link('book','I know my service'))+
@@ -336,12 +328,12 @@ function guests(policies){
  '<section class="guidance">'+(policies?'':'<h2>Before your visit</h2>')+
  faq('Deposits & pricing','Confirm the quote and any deposit required before booking. Review the amount and payment terms on Square or ask Kaylee directly.',policies)+
  faq('Cancellations & rescheduling','Please reschedule or cancel at least one day before your appointment. Use your Square confirmation to make changes before the cutoff, or contact Kaylee for help.')+
- faq('Running late?','Call or text with your estimated arrival time so Kaylee can confirm what will fit into the remaining appointment.')+
+ faq('Running late?','Send Kaylee your estimated arrival time on Instagram so Kaylee can confirm what will fit into the remaining appointment.')+
  faq('What happens at my visit?','We’ll review your inspiration, routine and budget, then agree on the service, timing and price before we start. We’ll finish with home care and your next steps.')+
  '</section>'+actions(link('contact','Contact Kaylee'),policies?link('new','First visit'):link('policies','Appointment policies'))
 }
 function care(g){
- const guide={velvet:'Root retouch · 6–8 weeks',vivid:'Color refresh · 4–6 weeks',style:'At home · Before an event',consultation:'Before your appointment'}[g]
+ const guide={velvet:'Root retouch · 6–8 weeks',vivid:'Color refresh · 4–6 weeks',style:'Before an event',consultation:'Before your appointment'}[g]
  const items=careSections[g]
  return titleBlock('Maintenance guides',(g==='style'?'Styling':names[g])+' <em>guide</em>')+
  choices('care',g)+`<div class="board care-board"><div class="portrait">${pageImage({velvet:10,vivid:6,style:1,consultation:9}[g])}</div>
@@ -407,11 +399,6 @@ function page(id,arg){
  case 'request':return ['Consultation',requestPage(arg)]
  case 'concierge':return ['Find my color',quiz()]
  case 'about':return ['Meet Kaylee',about()]
- case 'privacy':return ['Privacy',titleBlock('Your information','Consultation <em>privacy</em>')+
- `<section class="guidance"><h2>What you share</h2><p>We use your name, phone, email, hair history, goals and photos to review your request and contact you. If you submit from Find My Color, the form includes your quiz answers. You can take the quiz without sending a request.</p>
- <h2>Who can see your photos?</h2><p>Kaylee and the site administrator can review requests in a sign-in protected inbox. We store request details and photos with Cloudflare and use Turnstile to check submissions for spam. Sending a request does not give us permission to post your photos in the gallery.</p>
- <h2>How long do we keep requests?</h2><p>Requests stay in the inbox until manually deleted. To ask us to correct or delete yours, contact Kaylee using the phone number or email on your request. We may need to verify your identity first.</p>
- <h2>Other services</h2><p>When you follow a booking link, Square processes appointment information. Deleting a consultation here does not cancel a booking or remove records held by Square.</p></section>`+actions(link('contact','Contact Kaylee'),external('https://www.cloudflare.com/privacypolicy/','Cloudflare privacy'),external('https://squareup.com/us/en/legal/general/privacy','Square privacy'))]
  case 'contact':return ['Contact Kaylee',contactPage()]
  case 'new':case 'policies':return [id==='new'?'New guests':'Appointment policies',guests(id==='policies')]
  case 'gifts':return ['Gift cards',titleBlock('Velvet &amp; Vivid Creations','Gift cards')+

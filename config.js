@@ -1,8 +1,7 @@
 // Public values only. Leave unconfirmed links empty.
 const salon = {
  name:'Velvet & Vivid Creations', location:'Space Coast, Florida',
- phone:'+16313834242', displayPhone:'(631) 383-4242', instagram:'https://www.instagram.com/kayleeanndoesyourhair',
- address:'1199 US-1, Suite 5, Rockledge, FL 32955',
+ instagram:'https://www.instagram.com/kayleeanndoesyourhair',
  email:'', booking:'https://squareup.com/appointments/book/L7J8RW292DXHG/start', gifts:'',
  services:{velvet:'',vivid:'',style:'',consultation:''}
 }

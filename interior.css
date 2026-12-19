@@ -70,8 +70,6 @@ article .btn,.viewer .btn{letter-spacing:.075em;max-width:100%;padding:10px 18px
 .steps p,.contact-grid p{margin:8px 0}
 .inline-link{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px}
 .inline-link:after{content:'›';margin-left:10px}
-.hours{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-block:var(--rule);font-size:15px}
-.hours dd{margin:0;text-align:right;color:var(--accent)}
 .guidance{max-width:720px;margin:26px auto}
 .guide h2{font-size:clamp(27px,2.4vw,35px);margin-bottom:22px}
 .guide details+h2{margin-top:22px}
@@ -128,7 +126,7 @@ details summary:after{color:var(--accent)}
  .booking-list{margin:16px auto}
  .spread .window{height:clamp(132px,21dvh,210px);max-width:300px;margin:6px auto 20px}
  .spread .window:has(.salon-photo){max-width:152px;margin:4px auto 20px}
- .spread.bio .window:has(.salon-photo){max-width:195px}
+ .spread.bio .window:has(.salon-photo){max-width:min(74vw,285px);height:auto;aspect-ratio:3/4}
  .spread.selection{display:flex;flex-direction:column-reverse}
  .spread.selection .window:has(.salon-photo){display:none}
  .spread .action-row,.guide .action-row{justify-content:center}
@@ -185,4 +183,36 @@ details summary:after{color:var(--accent)}
 }
 @media(min-width:751px){
  body[data-page=about] main,body[data-page=contact] main,body[data-page=consultation] main{align-items:center}
+}
+
+.contact-grid{grid-template-columns:minmax(0,1fr);max-width:580px;text-align:center}
+.contact-grid .action-row{justify-content:center}
+
+/* Keep both lines of the wordmark opaque. Blend only the upper corners. */
+header img{
+ -webkit-mask-image:radial-gradient(ellipse 65% 126% at 50% 100%,#000 90%,transparent 100%);
+ mask-image:radial-gradient(ellipse 65% 126% at 50% 100%,#000 90%,transparent 100%);
+}
+
+/* Keep sharing in the footer outside the photo frame. */
+.viewer .actions .action-row{
+ display:grid;width:100%;max-width:none;grid-template-columns:1fr auto 1fr;
+ align-items:center;gap:8px;
+}
+.viewer .action-row .primary{grid-column:2}
+.viewer .action-row button[data-share]{
+ position:static;grid-column:3;justify-self:end;width:auto;height:auto;
+ min-width:0;min-height:48px;border-radius:28px;padding:10px 16px;
+ font:600 13px/1.2 sans-serif;letter-spacing:.05em;
+ background:#541d32;color:#fff1da;border:1px solid #d2aa79;
+}
+.viewer .action-row button[data-share]:hover{background:#74304a}
+@media(max-width:540px){
+ .viewer .actions .action-row{grid-template-columns:minmax(0,1fr) auto}
+ .viewer .action-row .primary{grid-column:1;justify-self:start;min-width:0}
+ .viewer .action-row button[data-share]{grid-column:2;padding-inline:12px}
+}
+@media(min-width:751px){
+ .spread.bio{grid-template-columns:47% 48%;gap:5%}
+ .spread.bio .window:has(.salon-photo){max-width:480px;height:auto;aspect-ratio:3/4}
 }
