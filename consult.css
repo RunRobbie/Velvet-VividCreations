@@ -41,14 +41,12 @@
 #more-toggle{display:none}
 #menu-extra{display:contents}
 #menu .visit-link{display:block;text-align:left;width:100%;min-height:44px;flex-shrink:0;margin-top:6px;border-top:1px solid #af866b55;padding:10px 16px;font:14px/1.4 DM,sans-serif;color:#dbc6bc;text-decoration:underline;text-underline-offset:3px}
-#menu .visit-link:hover,.visit-options summary:hover{color:#ffdda8}
+#menu .visit-link:hover{color:#ffdda8}
 @media(min-width:1001px){
  #more-toggle{display:flex;width:100%}
  #more-toggle[aria-expanded=false]+#menu-extra{display:none}
  #menu #menu-extra a.nav{display:flex}
 }
-.visit-options summary{font:14px/1.5 DM,sans-serif;cursor:pointer;color:#ffdfac;text-align:left;margin:0;padding:8px 0}
-.visit-options details p{font-size:14px;margin:8px 0}
 .visit-options button[hidden]{display:none}
 dialog.visit-options{width:min(92vw,445px);max-height:88dvh;background:#211119;color:#f9e6d8;border:1px solid #af866b;border-radius:18px;padding:clamp(16px,4vw,28px);font:15px/1.5 DM,sans-serif;text-align:left}
 .visit-options::backdrop{background:#0c050bd9}

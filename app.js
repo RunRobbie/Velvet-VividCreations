@@ -494,7 +494,7 @@ const activity=(()=>{
   dialog.className='visit-options'
   dialog.setAttribute('aria-labelledby','visit-title')
   dialog.innerHTML='<h2 id="visit-title">Privacy</h2><p>We track site performance and how visitors use the site to improve browsing and booking.</p>'+
-   '<details><summary>How analytics work</summary><p>Studio reports count interactions, device types and approximate locations, including U.S. city and state. Eligible browsers use visit dates from the past 270 days to recognize returns. Opting out clears these dates and stops studio analytics in this browser. Cloudflare measures performance separately.</p></details><p role="status"></p>'+
+   '<p role="status"></p>'+
    (owner||blocked?'':p.mode==='off'?'<button value="auto">Turn studio analytics back on</button>':'<button value="off">Opt out of studio analytics</button>')+
    '<button value="close">Close</button>'
   const status=dialog.querySelector('[role=status]')
