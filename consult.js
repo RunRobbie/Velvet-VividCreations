@@ -72,6 +72,7 @@ async function mountIntake(){
    const result=await response.json().catch(()=>({message:'The server could not confirm receipt. Contact Kaylee before resending.'}))
    if(!response.ok||!result.ok)throw Error(result.message||'Unable to save request.')
    if(!form.isConnected)return
+   if(typeof activity!=='undefined')activity.hit('submitted')
    form.removeAttribute('aria-busy');answers=[]
    form.innerHTML='<h2 tabindex="-1">Request received</h2><p>Thank you. Your photos and details are saved for review. Your appointment is not booked yet.</p>'+link('services','Explore services')
    form.querySelector('h2').focus()

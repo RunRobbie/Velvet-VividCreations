@@ -157,6 +157,7 @@ function openPhoto(i,f){
  function show(delta){
   index=(index+delta+items.length)%items.length
   const {num,title}=items[index]
+  activity.hit('look:'+num)
   const service=list3[suggested(num,f)][1]
   dialog.querySelector('.frame').innerHTML=pageImage(num,true)
   dialog.querySelector('.caption').textContent=title+' · '+service+' · '+(index+1)+' / '+items.length
@@ -408,6 +409,61 @@ function page(id,arg){
  default:return ['Home','']
  }
 }
+// Session flags stay in this tab. Send only fixed categories, never URLs or client data.
+const activity=(()=>{
+ let previous='',session={}
+ const key='vv:activity'
+ try{session=JSON.parse(sessionStorage.getItem(key))||{}}catch{}
+ function source(){
+  const tag=new URL(location.href).searchParams.get('utm_source')?.toLowerCase()
+  if(['instagram','qr','nfc'].includes(tag))return tag
+  if(!document.referrer)return 'direct'
+  const host=new URL(document.referrer).hostname
+  if(/(^|\.)instagram\.com$/.test(host))return 'instagram'
+  if(/(^|\.)(google|bing|duckduckgo)\.com$/.test(host))return 'search'
+  return host===location.hostname?'direct':'other'
+ }
+ function hit(event){
+  try{
+   if(!location.hostname||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return
+   const now=Date.now(),events=[]
+   if(!session.last||now-session.last>=1800000){
+    session={}
+    events.push('source:'+source())
+   }
+   session.last=now
+   if(event==='square'&&!session.square){events.push('squareVisit');session.square=true}
+   if(event==='started'||event==='submitted'){
+    if(session[event])event=''
+    else session[event]=true
+   }
+   if(event)events.push(event)
+   try{sessionStorage.setItem(key,JSON.stringify(session))}catch{}
+   if(events.length)fetch('/api/activity',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(events),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
+  }catch{} // Analytics must never interrupt a visit or a form.
+ }
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a')
+  if(link&&square(link.href)&&link.href!==salon.gifts)hit('square')
+  if(e.target.closest('[data-share]'))hit('share')
+ },true)
+ document.addEventListener('input',e=>{
+  if(e.target.closest('#intake')&&!session.started)hit('started')
+ },true)
+ function page(id,arg){
+  const route=activeRoute()
+  if(route===previous)return
+  previous=route
+  let event=''
+  if(['velvet','vivid','gallery','book','concierge'].includes(id))event=id
+  if(id==='visit'&&/^\d$/.test(arg)&&list3[arg])event='service:'+arg
+  if(id==='look'&&/^\d{1,2}$/.test(arg)&&looks[arg])event='look:'+looks[arg][0]
+  hit(event)
+ }
+ return {hit,page}
+})()
+
 function activeRoute(){
  return location.hash.startsWith('#/')?location.hash:'#/'+(window.pageID||'')
 }
@@ -444,6 +500,7 @@ function render(){
  if(id==='edit')id='services'
  if(!['concierge','request','visit'].includes(id))answers=[]
  const [title,body]=page(id,arg)
+ activity.page(id,arg)
  const theme=groups.includes(id)?id:groups.includes(arg)?arg:
   id==='visit'&&list3.find((_,i)=>String(i)===arg)?.[0]||''
  document.body.dataset.theme=theme

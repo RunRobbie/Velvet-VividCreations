@@ -1,0 +1,45 @@
+.desk [hidden]{display:none!important}
+.desk main{padding:clamp(18px,4vw,50px) 0 64px}
+.desk header{align-items:center;gap:8px;font-size:14px}
+.desk header span{letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.desk header a{margin:0}
+.desk h1{margin:28px 0 22px}
+.desk [role=tablist]{display:flex;border-bottom:1px solid #90645375;gap:clamp(4px,2vw,24px);margin-bottom:24px}
+.desk [role=tab]{background:transparent;border:none;border-radius:0;margin:0;padding:12px clamp(3px,1.25vw,15px);font-size:clamp(13px,3.6vw,17px);border-bottom:3px solid transparent;color:#dec7bf}
+.desk [role=tab][aria-selected=true],.desk [role=tab]:hover{color:#ffda9f;border-color:#ffda9f;background:none}
+#reportTools,.scale{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#reportTools label,.scale,.desk #reportNotice{color:#d6b8ad;font-size:14px}
+#reportTools :is(select,button){margin:0;padding:10px;min-height:44px}
+#reportTools select{margin-left:6px}
+.panel,.metrics>div{background:linear-gradient(125deg,#3d242d88,#1f131b99);border:1px solid #dfad8638;padding:clamp(14px,2.5vw,24px);border-radius:15px;min-width:0}
+.panel h2{font:normal clamp(24px,4vw,32px)/1.15 Salon,serif;color:#ffe3ba;margin:0 0 14px}
+.metrics,.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metrics span{font-size:14px;color:#e5cabe}
+.metrics b{display:block;margin-top:auto;font:normal clamp(30px,5vw,44px)/1.2 Salon,serif;color:#ffdbac}
+.metrics>div{display:flex;flex-direction:column;gap:8px}
+.desk [role=tabpanel]>:is(.panel,.metrics,.columns){margin:16px 0}
+.desk :is(#overview,#analytics) p{font-size:14px;color:#dbbfb4}
+.desk .panel button{margin:4px 6px 4px 0}
+.desk .panel details{padding:12px 0 0;margin-top:16px}
+.desk .panel summary{font-size:15px;padding:4px 0;color:#ffdca9}
+.panel table{width:100%;text-align:right;border-collapse:collapse;font-size:14px}
+.panel :is(td,th){padding:7px 0;border-bottom:1px solid #f5cba32f}
+.panel :is(td,th):first-child{text-align:left}
+.rank{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;margin-top:14px;font-size:15px}
+.rank b{color:#ffda9f}
+.rank meter{grid-column:1/-1;width:100%;height:8px;border:none;background:#513239;border-radius:6px}
+.rank meter::-webkit-meter-bar{background:#513239;border:none;height:8px}
+.rank meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#d88991,#ffe1a3);border-radius:6px}
+.rank meter::-moz-meter-bar{background:#efbb91}
+.chart{display:block;width:100%;height:135px;margin:20px 0 6px;border-bottom:1px solid #dfad8655;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#ffc79515 calc(25% - 1px) 25%)}
+.chart rect{fill:#f6cb94}
+.chart rect:hover{fill:#ffedcf}
+.desk #filters button{margin:3px 4px 3px 0}
+@media(max-width:720px){
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .columns{grid-template-columns:1fr}
+ .desk [role=tablist]{justify-content:space-between}
+ .desk .panel button{padding:10px}
+}
+@media(max-width:360px){.desk main{width:94%}.desk [role=tab]{font-size:12px}.desk header span{font-size:10px}}
