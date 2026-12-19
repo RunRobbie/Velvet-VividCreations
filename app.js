@@ -254,11 +254,11 @@ const rate=i=>{
 const call=(label='Call Kaylee')=>`<a class="btn" href="tel:${salon.phone}">${label}</a>`
 const message=(text,label='Text Kaylee',primary=false)=>`<a class="btn${primary?' primary':''}" href="sms:${salon.phone}?body=${encodeURIComponent(text)}">${label}</a>`
 const instagram=()=>external(salon.instagram,'Instagram')
-const inquiry=(i,n)=>message('Hi Kaylee! Could you confirm pricing, timing and availability for '+list3[i][1]+(n?' inspired by '+byNumber(n)[1]+' '+new URL('#/look/'+indexOfPhoto(n)+'/all',location.href).href:'?'),n?'Text Kaylee this look':'Request a quote',!schedule(i))
+const inquiry=(i,n)=>intakeKey?requestLink(i,n):message('Hi Kaylee! Could you confirm pricing, timing and availability for '+list3[i][1]+(n?' inspired by '+byNumber(n)[1]+' '+new URL('#/look/'+indexOfPhoto(n)+'/all',location.href).href:'?'),n?'Text Kaylee this look':'Request a quote',!schedule(i))
 function catalog(g,booking){
  const items=list3.map(([group,title,description],i)=>{
   if(group!==g)return ''
-  const direct=booking&&schedule(i)
+  const direct=booking&&(!intakeKey||i<7)&&schedule(i)
   const content=`<strong>${title}</strong><b>${direct?'Square ↗':booking?'Details':'Explore'}</b>${booking?'':'<span>'+description+'</span>'}<span class="rate">${rate(i)}</span>`
   return direct?`<a class="item" href="${esc(direct)}" rel="noreferrer">${content}</a>`:link('visit/'+i,content,'item')
  }).join('')
@@ -277,11 +277,11 @@ function visit(arg){
  const look=byNumber(n)
  const photoNum=look?n:examples[i][0]
  const book=url?external(url,'Book on Square',true):gold('visit/7','Book a consultation')
- const buttons=url?actions(book,inquiry(i,look?n:null)):actions(inquiry(i,look?n:null),book)
+ const buttons=intakeKey?actions(inquiry(i,look?n:null),link("contact","Questions?")):url?actions(book,inquiry(i,look?n:null)):actions(inquiry(i,look?n:null),book)
  return `<div class="spread selection${look?' chosen':''}"><div class="window">${pageImage(photoNum)}</div><div>
  ${titleBlock(look?'Inspired by '+esc(look[1]):names[g],esc(title))}
  <p class="metadata">${rate(i)}</p><p>${description} ${upkeep[i]}</p>
- ${buttons}<p class="note">${url?'Confirm your time and price on Square.':'For an exact quote, text Kaylee or call '+call(salon.displayPhone)+'. A request does not reserve a time.'}</p>
+ ${buttons}<p class="note">${intakeKey?'Requests do not reserve an appointment.':url?'Confirm your time and price on Square.':'For an exact quote, text Kaylee or call '+call(salon.displayPhone)+'. A request does not reserve a time.'}</p>
  ${actions(link('book/'+g,'Change service'),link('care/'+g,'Care guide'))}</div></div>`+
  featured(examples[i],g==='consultation'?'Inspiration for your visit':'Explore the finish',g==='style'?'style':'all')
 }
@@ -291,7 +291,7 @@ function collection(g){
  const title=film?'<em>'+names[g]+'</em> Collection':g==='style'?'Tailored <em>Hair Design</em>':'Color <em>consultation</em>'
  const visual=film?`<video aria-label="${names[g]} hair color" playsinline muted loop preload="none" poster="${names[g]}Still.webp" src="${names[g]}-10s.mp4"></video><button aria-label="Play animation">▶</button>`:pageImage(g==='style'?23:9)
  const samples={velvet:[2,17,22],vivid:[26,16,4],style:[1,25,20]}
- const next=g==='consultation'?actions(external(schedule(7),'Book a consultation',true),link('new','Your first visit')):
+ const next=g==='consultation'?actions(intakeKey?requestLink(7):external(schedule(7),'Book a consultation',true),link('new','Your first visit')):
  actions(gold('book/'+g,g==='style'?'Book styling':'Book '+names[g]),link('gallery/'+g,'View portfolio'))
  const other=g==='velvet'?'vivid':'velvet'
  return `<div class="spread collection"><div class="window">${visual}</div><div>
@@ -331,7 +331,7 @@ function guests(policies){
  ['Prepare','Bring your inspiration photos. For an event, bring any veil or hair accessories.','contact','Directions & hours']
  ]
  return titleBlock('New guests',policies?'Appointment <em>policies</em>':'Your <em>first visit</em>')+
- (policies?'':actions(external(schedule(7),'Book a consultation',true),link('book','I know my service'))+
+ (policies?'':actions(intakeKey?requestLink(7):external(schedule(7),'Book a consultation',true),link('book','I know my service'))+
  '<ol class="steps">'+steps.map(([label,copy,route,action])=>`<li><h2>${label}</h2><p>${copy}</p>${link(route,action,'inline-link')}</li>`).join('')+'</ol>')+
  '<section class="guidance">'+(policies?'':'<h2>Before your visit</h2>')+
  faq('Deposits & pricing','Confirm the quote and any deposit required before booking. Review the amount and payment terms on Square or ask Kaylee directly.',policies)+
@@ -376,12 +376,12 @@ function quiz(){
   return titleBlock('Find my color · '+(k+1)+' of '+questions.length,prompt)+
   `<progress max="${questions.length}" value="${k+1}" aria-label="Quiz progress"></progress>
   <div class="question">${cards}</div>`+
-  (k?'<button class="btn" data-back>Back</button>':'<p class="note">Choose the closest match. Your answers stay on this page.</p>')
+  (k?'<button class="btn" data-back>Back</button>':'<p class="note">Choose the closest match. '+(intakeKey?'Your answers are included only if you send a request.':'Your answers stay on this page.')+'</p>')
  }
  const {i,explanation}=recommendation(answers)
  const group=list3[i][0]
  return titleBlock('Your starting point',list3[i][1])+`<p>${explanation}</p><p class="metadata">${rate(i)}</p>`+
- actions(i===7?external(schedule(7),'Book a consultation',true):gold('visit/'+i,'Review service'),i===7?link('contact','Contact Kaylee'):link('visit/7','Consultation'),link('care/'+group,'Care guide'))+
+ actions(intakeKey?requestLink(i):i===7?external(schedule(7),'Book a consultation',true):gold('visit/'+i,'Review service'),intakeKey?link('visit/'+i,'Service details'):i===7?link('contact','Contact Kaylee'):link('visit/7','Consultation'),link('care/'+group,'Care guide'))+
  `<p>${upkeep[i]}</p><button class="btn" data-back>Back</button><button class="btn" data-reset>Start over</button>`
 }
 main.addEventListener('click',e=>{
@@ -404,6 +404,7 @@ function page(id,arg){
  case 'book':return ['Book a visit',catalog(g,true)]
  case 'visit':return ['Service details',visit(arg)]
  case 'care':return ['Maintenance guides',care(g)]
+ case 'request':return ['Consultation',requestPage(arg)]
  case 'concierge':return ['Find my color',quiz()]
  case 'about':return ['Meet Kaylee',about()]
  case 'contact':return ['Contact Kaylee',contactPage()]
@@ -419,7 +420,7 @@ function render(){
  let [id,arg]=location.hash.replace(/^#\/?/,'').split('?')[0].split('/')
  if(id==='portfolio')id='gallery'
  if(id==='edit')id='services'
- if(id!=='concierge')answers=[]
+ if(!['concierge','request','visit'].includes(id))answers=[]
  const [title,body]=page(id,arg)
  const theme=groups.includes(id)?id:groups.includes(arg)?arg:
   id==='visit'&&list3.find((_,i)=>String(i)===arg)?.[0]||''
@@ -436,8 +437,15 @@ function render(){
  document.querySelectorAll('.choices .active,.photo-filters .active').forEach(a=>a.setAttribute('aria-current','page'))
  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#/'+current?'page':'false'))
 
- closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
+ mountIntake();closeMenu();main.focus({preventScroll:true});scrollTo(0,0)
  window.vvMotion?.after();filmControl();if(id==='studio')shade(0)
 }
 window.onhashchange=render
 render()
+
+fetch('/api/consult').then(r=>r.ok?r.json():null).catch(()=>null).then(config=>{
+ if(config?.key){
+  intakeKey=config.key
+  if(/^#\/(request|concierge|visit|book|new|consultation)/.test(location.hash))render()
+ }else if(location.hash.startsWith('#/request/'))location.replace('#/contact')
+})

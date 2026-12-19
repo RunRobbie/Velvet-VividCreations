@@ -1,0 +1,24 @@
+@font-face{font-family:Salon;src:url(/CormorantGaramond_400Regular.woff)}
+@font-face{font-family:Guest;src:url(/DMSans_400Regular.woff)}
+.desk{margin:0;background:radial-gradient(ellipse at top left,#321725,#110c10 65%) fixed;color:#fff7ef;font:16px/1.55 Guest,sans-serif}
+.desk main,#intake{width:min(100%,760px);margin:auto;text-align:left;overflow-wrap:anywhere;color:#f8e7d9;font:16px/1.55 Guest,sans-serif}
+.desk main{width:min(90%,920px);padding:6vh 0}
+.desk header{display:flex;justify-content:space-between;flex-wrap:wrap;color:#efbf9b}
+.desk h1{font:normal clamp(40px,7vw,70px)/1 Salon,serif;margin:36px 0}
+.desk a{color:#ffd7a5;margin-right:16px}
+.desk details,#intake details{border-top:1px solid #f5cba340;padding:20px 0}
+.desk summary,#intake summary{font-size:19px;cursor:pointer}
+.desk small,.desk strong{display:block;color:#edbf9e;margin:8px 0}
+.desk strong{margin-top:22px}
+.desk p,#intake p{white-space:pre-line;font:16px/1.55 Guest,sans-serif;margin:8px 0 18px;color:#ead9ce;text-align:left}
+.desk button,.desk select,#intake :is(input:not([type=checkbox]),textarea){font:inherit;background:#21171d;border:1px solid #926f63;color:inherit;border-radius:8px;padding:12px;box-sizing:border-box}
+.desk button,.desk select{margin:4px;cursor:pointer}
+.desk button[aria-pressed=true],.desk button:hover{background:#f4d4ab;color:#21151c}
+#intake label{display:block;margin:12px 0;min-width:0}
+#intake :is(input:not([type=checkbox]),textarea){display:block;width:100%;margin:6px 0}
+#intake input[type=checkbox]{accent-color:#efbd88;width:19px;height:19px;vertical-align:middle}
+#intake input::file-selector-button{display:block;margin-bottom:8px;padding:9px;background:#ffe1bd;color:#261820;border:0;border-radius:5px}
+#intake button:disabled{opacity:.55}
+#intake .pair,.desk .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:15px 0}
+#intake img:not([hidden]),.desk img{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;margin:12px 0}
+@media(max-width:640px){#intake .pair,.desk .pair{display:block}.desk a{display:block}.desk button{font-size:15px}}
