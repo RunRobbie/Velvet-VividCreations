@@ -18,5 +18,5 @@ const list3=[
  ['style','Signature cut','A tailored shape with a blow-dry and finish.'],
  ['style','Occasion styling','Soft waves, pinned styles or an updo for an event.'],
  ['consultation','Consultation','Discuss your color history, goals and a realistic plan.',null,'30 min','https://book.squareup.com/appointments/g2rf1xslf1m18x/location/L7J8RW292DXHG/services/NINGEBDT6BUDFTAYPMCAFOD6'],
- ['consultation','Color Correction','Plan a change from uneven or unwanted color with Kaylee first.',null,'4 hr 30 min','https://book.squareup.com/appointments/g2rf1xslf1m18x/location/L7J8RW292DXHG/services/UPTQLP37TK4TDXFSHXBC544F']
+ ['consultation','Color Correction','Plan a change from uneven or unwanted color with Kaylee first.',null,null,'https://book.squareup.com/appointments/g2rf1xslf1m18x/location/L7J8RW292DXHG/services/UPTQLP37TK4TDXFSHXBC544F']
 ]

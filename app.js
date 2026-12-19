@@ -258,7 +258,7 @@ const upkeep=[
 const schedule=i=>square(list3[i][5])
 const rate=i=>{
  const [,,,price,time]=list3[i]
- return [price?'From '+esc(price):time?'Price varies':'Personalized quote',time?esc(time):'Timing by consultation'].join(' · ')
+ return [price?'From '+esc(price):'Personalized quote',time?esc(time):'Timing by consultation'].join(' · ')
 }
 const instagram=()=>external(salon.instagram,'Instagram')
 function catalog(g,booking){
@@ -301,7 +301,7 @@ function collection(g){
  actions(gold('book/'+g,g==='style'?'Book styling':'Book '+names[g]),link('gallery/'+g,'View portfolio'))
  const other=g==='velvet'?'vivid':'velvet'
  return `<div class="spread collection"><div class="window">${visual}</div><div>
- ${titleBlock(film?'The color collections':g==='style'?'Cuts · Braids · Occasions':'30 minutes · Price varies',title)}
+ ${titleBlock(film?'The color collections':g==='style'?'Cuts · Braids · Occasions':'Personalized quote · 30 min',title)}
  <p>${services[g]}</p>${next}<div class="rows">
  ${film?link(other,'Explore '+names[other],'line'):link('services/'+g,'See services','line')}
  ${link('concierge','Find my color','line')}</div></div></div>`+
