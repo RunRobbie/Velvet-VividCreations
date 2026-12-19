@@ -48,9 +48,4 @@
  #menu #menu-extra a.nav{display:flex}
 }
 #intake .form-privacy{text-decoration:none;white-space:nowrap}
-.home-privacy{display:none}
-.home .home-privacy{display:flex;align-items:center;justify-content:center;position:fixed;z-index:2;bottom:calc(var(--dock) + var(--safe) + 2px);right:2%;min-height:36px;padding-inline:12px;font:13px/1.4 DM,sans-serif;letter-spacing:.035em;color:#f1cf99;background:#12090dd9;border-radius:24px;text-decoration:none}
-.home .home-privacy:hover,#intake .form-privacy:hover{color:white}
-@media(max-width:600px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:10/19){
- .home .home-privacy{bottom:calc(var(--dock) + var(--safe) + 42px)}
-}
+#intake .form-privacy:hover{color:white}
